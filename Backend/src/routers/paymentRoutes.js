@@ -1,97 +1,269 @@
-
-const { verifyToken } = require("../middleware/authMiddleware");
+const { verifyToken, isAdmin } = require("../middleware/authMiddleware");
 const express = require("express");
 const router = express.Router();
 const prisma = require("../config/prisma");
 
-router.get("/", async (req, res) => {
+const validId = (id) =>
+  Number.isInteger(id) && id > 0 && id <= 2147483647;
+
+router.get("/", verifyToken, async (req, res) => {
   try {
     const payments = await prisma.payment.findMany({
+      where: req.user.role === "ADMIN"
+        ? {}
+        : { booking: { userId: req.user.id } },
       include: { booking: true }
     });
+
     res.json(payments);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({
+      message: "Gabim gjatë marrjes së pagesave!"
+    });
   }
 });
 
-router.get("/:id", async (req, res) => {
+router.get("/:id", verifyToken, async (req, res) => {
   try {
+    const id = Number(req.params.id);
+
+    if (!validId(id)) {
+      return res.status(400).json({
+        message: "ID nuk është valide!"
+      });
+    }
+
     const payment = await prisma.payment.findUnique({
-      where: { id: parseInt(req.params.id) }
+      where: { id },
+      include: { booking: true }
     });
 
     if (!payment) {
-      return res.status(404).json({ error: "Pagesa nuk u gjet!" });
+      return res.status(404).json({
+        message: "Pagesa nuk u gjet!"
+      });
+    }
+
+    if (
+      payment.booking.userId !== req.user.id &&
+      req.user.role !== "ADMIN"
+    ) {
+      return res.status(403).json({
+        message: "Nuk keni autorizim për këtë pagesë!"
+      });
     }
 
     res.json(payment);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({
+      message: "Gabim gjatë marrjes së pagesës!"
+    });
   }
 });
 
 router.post("/", verifyToken, async (req, res) => {
   try {
-    const { bookingId, amount, method, status } = req.body;
+    const { bookingId, method } = req.body;
+    const id = Number(bookingId);
 
-    if (amount == null || !Number.isFinite(Number(amount)) || Number(amount) <= 0) {
-      return res.status(400).json({ error: "Shuma duhet te jete pozitive!" });
+    if (!validId(id)) {
+      return res.status(400).json({
+        message: "Booking ID nuk është valide!"
+      });
     }
 
-    const newPayment = await prisma.payment.create({
-      data: {
-        bookingId: parseInt(bookingId),
-        amount: parseFloat(amount),
-        method,
-        status: status || "PENDING"
+    if (
+      typeof method !== "string" ||
+      !method.trim() ||
+      method.length > 100
+    ) {
+      return res.status(400).json({
+        message: "Metoda e pagesës nuk është valide!"
+      });
+    }
+
+    const result = await prisma.$transaction(async (tx) => {
+      const booking = await tx.booking.findUnique({
+        where: { id }
+      });
+
+      if (!booking) {
+        return {
+          status: 404,
+          message: "Rezervimi nuk u gjet!"
+        };
       }
+
+      if (
+        booking.userId !== req.user.id &&
+        req.user.role !== "ADMIN"
+      ) {
+        return {
+          status: 403,
+          message: "Nuk keni autorizim për këtë rezervim!"
+        };
+      }
+
+      if (!["PENDING", "CONFIRMED"].includes(booking.status)) {
+        return {
+          status: 409,
+          message: "Rezervimi nuk mund të paguhet!"
+        };
+      }
+
+      if (booking.totalPrice.lte(0)) {
+        return {
+          status: 400,
+          message: "Shuma e pagesës duhet të jetë pozitive!"
+        };
+      }
+
+      const existingPayment = await tx.payment.findFirst({
+        where: {
+          bookingId: id,
+          status: { in: ["PENDING", "PAID"] }
+        }
+      });
+
+      if (existingPayment) {
+        return {
+          status: 409,
+          message: "Ekziston tashmë një pagesë aktive!"
+        };
+      }
+
+      const payment = await tx.payment.create({
+        data: {
+          bookingId: id,
+          amount: booking.totalPrice,
+          method: method.trim(),
+          status: "PENDING"
+        }
+      });
+
+      return { status: 201, payment };
+    }, {
+      isolationLevel: "Serializable"
     });
 
-    res.status(201).json(newPayment);
+    if (result.status !== 201) {
+      return res.status(result.status).json({
+        message: result.message
+      });
+    }
+
+    res.status(201).json(result.payment);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    if (error.code === "P2034") {
+      return res.status(409).json({
+        message: "Provo përsëri krijimin e pagesës!"
+      });
+    }
+
+    res.status(500).json({
+      message: "Gabim gjatë krijimit të pagesës!"
+    });
   }
 });
 
-router.put("/:id", verifyToken, async (req, res) => {
+router.put("/:id", verifyToken, isAdmin, async (req, res) => {
   try {
-    const { amount, method, status } = req.body;
+    const id = Number(req.params.id);
+    const { status } = req.body;
 
-    if (amount !== undefined &&
-        (amount == null || !Number.isFinite(Number(amount)) || Number(amount) <= 0)) {
-      return res.status(400).json({ error: "Shuma duhet te jete pozitive!" });
+    if (!validId(id)) {
+      return res.status(400).json({
+        message: "ID nuk është valide!"
+      });
     }
 
-    const updatedPayment = await prisma.payment.update({
-      where: { id: parseInt(req.params.id) },
-      data: {
-        amount: amount !== undefined ? parseFloat(amount) : undefined,
-        method,
-        status
-      }
+    if (!["PAID", "FAILED", "CANCELLED"].includes(status)) {
+      return res.status(400).json({
+        message: "Statusi i pagesës nuk është valid!"
+      });
+    }
+
+    const payment = await prisma.payment.findUnique({
+      where: { id }
+    });
+
+    if (!payment) {
+      return res.status(404).json({
+        message: "Pagesa nuk u gjet!"
+      });
+    }
+
+    const result = await prisma.payment.updateMany({
+      where: {
+        id,
+        status: "PENDING"
+      },
+      data: { status }
+    });
+
+    if (result.count === 0) {
+      return res.status(409).json({
+        message: "Vetëm pagesat në pritje mund të ndryshohen!"
+      });
+    }
+
+    const updatedPayment = await prisma.payment.findUnique({
+      where: { id }
     });
 
     res.json({
-      message: "Pagesa u perditesua me sukses!",
+      message: "Pagesa u përditësua me sukses!",
       data: updatedPayment
     });
   } catch (error) {
-    res.status(error.code === "P2025" ? 404 : 500)
-      .json({ error: error.message });
+    res.status(500).json({
+      message: "Gabim gjatë përditësimit të pagesës!"
+    });
   }
 });
 
-router.delete("/:id", verifyToken, async (req, res) => {
+router.delete("/:id", verifyToken, isAdmin, async (req, res) => {
   try {
-    await prisma.payment.delete({
-      where: { id: parseInt(req.params.id) }
+    const id = Number(req.params.id);
+
+    if (!validId(id)) {
+      return res.status(400).json({
+        message: "ID nuk është valide!"
+      });
+    }
+
+    const payment = await prisma.payment.findUnique({
+      where: { id }
     });
 
-    res.json({ message: "Pagesa u fshi me sukses!" });
+    if (!payment) {
+      return res.status(404).json({
+        message: "Pagesa nuk u gjet!"
+      });
+    }
+
+    const result = await prisma.payment.deleteMany({
+      where: {
+        id,
+        status: {
+          in: ["PENDING", "FAILED", "CANCELLED"]
+        }
+      }
+    });
+
+    if (result.count === 0) {
+      return res.status(409).json({
+        message: "Pagesa e përfunduar nuk mund të fshihet!"
+      });
+    }
+
+    res.json({
+      message: "Pagesa u fshi me sukses!"
+    });
   } catch (error) {
-    res.status(error.code === "P2025" ? 404 : 500)
-      .json({ error: error.message });
+    res.status(500).json({
+      message: "Gabim gjatë fshirjes së pagesës!"
+    });
   }
 });
 
