@@ -7,7 +7,7 @@ const prisma = require("../config/prisma");
 // REGISTER
 router.post("/register", async (req, res) => {
   try {
-    const { fullName, email, password, role } = req.body;
+    const { fullName, email, password } = req.body;
 
     if (!fullName || !email || !password) {
       return res.status(400).json({ message: "Emri i plotë, email-i dhe fjalëkalimi janë të detyrueshëm!" });
@@ -28,7 +28,7 @@ router.post("/register", async (req, res) => {
         fullName,
         email,
         passwordHash: hashedPassword,
-        role: role === "ADMIN" ? "ADMIN" : "CLIENT"
+        role: "CLIENT"
       }
     });
 
