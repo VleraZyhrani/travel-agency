@@ -1,56 +1,185 @@
 const { verifyToken, isAdmin } = require("../middleware/authMiddleware");
 const express = require("express");
+const bcrypt = require("bcryptjs");
 const router = express.Router();
 const prisma = require("../config/prisma");
 
-// GET all users
+const safeFields = {
+  id: true,
+  fullName: true,
+  email: true,
+  role: true,
+  createdAt: true
+};
+
 router.get("/", verifyToken, isAdmin, async (req, res) => {
   try {
-    const users = await prisma.user.findMany();
+    const users = await prisma.user.findMany({
+      select: safeFields
+    });
+
     res.json(users);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ message: "Gabim gjatë marrjes së përdoruesve!" });
   }
 });
 
-// POST create user
-router.post("/", async (req, res) => {
+router.post("/", verifyToken, isAdmin, async (req, res) => {
   try {
-    const { fullName, email, passwordHash, role } = req.body;
+    const { fullName, email, password, role = "CLIENT" } = req.body;
+
+    if (
+      typeof fullName !== "string" || !fullName.trim() ||
+      typeof email !== "string" ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ||
+      typeof password !== "string" ||
+      password.length < 8 ||
+      Buffer.byteLength(password, "utf8") > 72
+    ) {
+      return res.status(400).json({
+        message: "Të dhënat e përdoruesit nuk janë valide!"
+      });
+    }
+
+    if (!["ADMIN", "CLIENT"].includes(role)) {
+      return res.status(400).json({
+        message: "Roli nuk është valid!"
+      });
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+
     const newUser = await prisma.user.create({
-      data: { fullName, email, passwordHash, role }
+      data: {
+        fullName: fullName.trim(),
+        email: email.trim(),
+        passwordHash: hashedPassword,
+        role
+      },
+      select: safeFields
     });
+
     res.status(201).json(newUser);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    if (error.code === "P2002") {
+      return res.status(409).json({
+        message: "Ky email është tashmë i regjistruar!"
+      });
+    }
+
+    res.status(500).json({
+      message: "Gabim gjatë krijimit të përdoruesit!"
+    });
   }
 });
 
-// PUT update user
 router.put("/:id", verifyToken, async (req, res) => {
   try {
-    const { id } = req.params;
+    const id = Number(req.params.id);
     const { fullName, email, role } = req.body;
+
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({
+        message: "ID nuk është valide!"
+      });
+    }
+
+    if (req.user.id !== id && req.user.role !== "ADMIN") {
+      return res.status(403).json({
+        message: "Nuk keni autorizim për këtë veprim!"
+      });
+    }
+
+    if (req.user.role !== "ADMIN" && role !== undefined) {
+      return res.status(403).json({
+        message: "Nuk mund ta ndryshoni rolin!"
+      });
+    }
+
+    if (role !== undefined && !["ADMIN", "CLIENT"].includes(role)) {
+      return res.status(400).json({
+        message: "Roli nuk është valid!"
+      });
+    }
+
+    if (
+      (fullName !== undefined &&
+        (typeof fullName !== "string" || !fullName.trim())) ||
+      (email !== undefined &&
+        (typeof email !== "string" ||
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())))
+    ) {
+      return res.status(400).json({
+        message: "Të dhënat nuk janë valide!"
+      });
+    }
+
     const updatedUser = await prisma.user.update({
-      where: { id: parseInt(id) },
-      data: { fullName, email, role }
+      where: { id },
+      data: {
+        fullName: fullName?.trim(),
+        email: email?.trim(),
+        ...(req.user.role === "ADMIN" ? { role } : {})
+      },
+      select: safeFields
     });
-    res.json({ message: "Përdoruesi u përditësua!", data: updatedUser });
+
+    res.json({
+      message: "Përdoruesi u përditësua!",
+      data: updatedUser
+    });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    if (error.code === "P2025") {
+      return res.status(404).json({
+        message: "Përdoruesi nuk u gjet!"
+      });
+    }
+
+    if (error.code === "P2002") {
+      return res.status(409).json({
+        message: "Ky email është tashmë në përdorim!"
+      });
+    }
+
+    res.status(500).json({
+      message: "Gabim gjatë përditësimit të përdoruesit!"
+    });
   }
 });
 
-// DELETE user
 router.delete("/:id", verifyToken, isAdmin, async (req, res) => {
   try {
-    const { id } = req.params;
+    const id = Number(req.params.id);
+
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({
+        message: "ID nuk është valide!"
+      });
+    }
+
     await prisma.user.delete({
-      where: { id: parseInt(id) }
+      where: { id }
     });
-    res.json({ message: "Përdoruesi u fshi me sukses!" });
+
+    res.json({
+      message: "Përdoruesi u fshi me sukses!"
+    });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    if (error.code === "P2025") {
+      return res.status(404).json({
+        message: "Përdoruesi nuk u gjet!"
+      });
+    }
+
+    if (error.code === "P2003") {
+      return res.status(409).json({
+        message: "Përdoruesi ka të dhëna të lidhura!"
+      });
+    }
+
+    res.status(500).json({
+      message: "Gabim gjatë fshirjes së përdoruesit!"
+    });
   }
 });
 
