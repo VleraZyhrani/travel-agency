@@ -15,7 +15,11 @@ const reviewRelations = {
 };
 
 const validId = (id) =>
-  Number.isInteger(id) && id > 0 && id <= 2147483647;
+  (typeof id === "number" ||
+    (typeof id === "string" && /^\d+$/.test(id))) &&
+  Number.isInteger(Number(id)) &&
+  Number(id) > 0 &&
+  Number(id) <= 2147483647;
 
 router.get("/", async (req, res) => {
   try {
@@ -33,13 +37,13 @@ router.get("/", async (req, res) => {
 
 router.get("/:id", async (req, res) => {
   try {
-    const id = Number(req.params.id);
-
-    if (!validId(id)) {
+    if (!validId(req.params.id)) {
       return res.status(400).json({
         message: "ID nuk është valide!"
       });
     }
+
+    const id = Number(req.params.id);
 
     const review = await prisma.review.findUnique({
       where: { id },
@@ -62,7 +66,12 @@ router.get("/:id", async (req, res) => {
 
 router.post("/", verifyToken, async (req, res) => {
   try {
-    const { destinationId, packageId, rating, comment } = req.body;
+    const {
+      destinationId,
+      packageId,
+      rating,
+      comment
+    } = req.body || {};
 
     if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
       return res.status(400).json({
@@ -77,8 +86,8 @@ router.post("/", verifyToken, async (req, res) => {
     }
 
     if (
-      (destinationId != null && !validId(Number(destinationId))) ||
-      (packageId != null && !validId(Number(packageId)))
+      (destinationId != null && !validId(destinationId)) ||
+      (packageId != null && !validId(packageId))
     ) {
       return res.status(400).json({
         message: "ID nuk është valide!"
@@ -125,14 +134,14 @@ router.post("/", verifyToken, async (req, res) => {
 
 router.put("/:id", verifyToken, async (req, res) => {
   try {
-    const id = Number(req.params.id);
-    const { rating, comment } = req.body;
-
-    if (!validId(id)) {
+    if (!validId(req.params.id)) {
       return res.status(400).json({
         message: "ID nuk është valide!"
       });
     }
+
+    const id = Number(req.params.id);
+    const { rating, comment } = req.body || {};
 
     const review = await prisma.review.findUnique({
       where: { id }
@@ -196,13 +205,13 @@ router.put("/:id", verifyToken, async (req, res) => {
 
 router.delete("/:id", verifyToken, async (req, res) => {
   try {
-    const id = Number(req.params.id);
-
-    if (!validId(id)) {
+    if (!validId(req.params.id)) {
       return res.status(400).json({
         message: "ID nuk është valide!"
       });
     }
+
+    const id = Number(req.params.id);
 
     const review = await prisma.review.findUnique({
       where: { id }

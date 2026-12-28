@@ -3,6 +3,12 @@ const express = require("express");
 const router = express.Router();
 const prisma = require("../config/prisma");
 
+const validId = (id) =>
+  /^\d+$/.test(String(id)) &&
+  Number.isInteger(Number(id)) &&
+  Number(id) > 0 &&
+  Number(id) <= 2147483647;
+
 router.get("/", async (req, res) => {
   try {
     const categories = await prisma.category.findMany({
@@ -11,57 +17,103 @@ router.get("/", async (req, res) => {
 
     res.json(categories);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({
+      error: "Gabim gjatë marrjes së kategorive!"
+    });
   }
 });
 
 router.get("/:id", async (req, res) => {
   try {
+    if (!validId(req.params.id)) {
+      return res.status(400).json({
+        error: "ID nuk është valide!"
+      });
+    }
+
     const category = await prisma.category.findUnique({
-      where: { id: parseInt(req.params.id) },
+      where: { id: Number(req.params.id) },
       include: { packages: true }
     });
 
     if (!category) {
-      return res.status(404).json({ error: "Kategoria nuk u gjet!" });
+      return res.status(404).json({
+        error: "Kategoria nuk u gjet!"
+      });
     }
 
     res.json(category);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({
+      error: "Gabim gjatë marrjes së kategorisë!"
+    });
   }
 });
 
 router.post("/", verifyToken, isAdmin, async (req, res) => {
   try {
-    const { name, description } = req.body;
+    const { name, description } = req.body || {};
 
-    if (!name || typeof name !== "string" || !name.trim()) {
-      return res.status(400).json({ error: "Emri i kategorise eshte i detyrueshem!" });
+    if (typeof name !== "string" || !name.trim()) {
+      return res.status(400).json({
+        error: "Emri i kategorisë është i detyrueshëm!"
+      });
+    }
+
+    if (description != null && typeof description !== "string") {
+      return res.status(400).json({
+        error: "Përshkrimi nuk është valid!"
+      });
     }
 
     const newCategory = await prisma.category.create({
-      data: { name: name.trim(), description }
+      data: {
+        name: name.trim(),
+        description
+      }
     });
 
     res.status(201).json(newCategory);
   } catch (error) {
-    res.status(error.code === "P2002" ? 409 : 500)
-      .json({ error: error.message });
+    if (error.code === "P2002") {
+      return res.status(409).json({
+        error: "Kategoria me këtë emër ekziston tashmë!"
+      });
+    }
+
+    res.status(500).json({
+      error: "Gabim gjatë krijimit të kategorisë!"
+    });
   }
 });
 
 router.put("/:id", verifyToken, isAdmin, async (req, res) => {
   try {
-    const { name, description } = req.body;
+    if (!validId(req.params.id)) {
+      return res.status(400).json({
+        error: "ID nuk është valide!"
+      });
+    }
 
-    if (name !== undefined &&
-        (typeof name !== "string" || !name.trim())) {
-      return res.status(400).json({ error: "Emri i kategorise nuk eshte valid!" });
+    const { name, description } = req.body || {};
+
+    if (
+      name !== undefined &&
+      (typeof name !== "string" || !name.trim())
+    ) {
+      return res.status(400).json({
+        error: "Emri i kategorisë nuk është valid!"
+      });
+    }
+
+    if (description != null && typeof description !== "string") {
+      return res.status(400).json({
+        error: "Përshkrimi nuk është valid!"
+      });
     }
 
     const updatedCategory = await prisma.category.update({
-      where: { id: parseInt(req.params.id) },
+      where: { id: Number(req.params.id) },
       data: {
         name: name !== undefined ? name.trim() : undefined,
         description
@@ -69,25 +121,59 @@ router.put("/:id", verifyToken, isAdmin, async (req, res) => {
     });
 
     res.json({
-      message: "Kategoria u perditesua me sukses!",
+      message: "Kategoria u përditësua me sukses!",
       data: updatedCategory
     });
   } catch (error) {
-    res.status(error.code === "P2025" ? 404 : error.code === "P2002" ? 409 : 500)
-      .json({ error: error.message });
+    if (error.code === "P2025") {
+      return res.status(404).json({
+        error: "Kategoria nuk u gjet!"
+      });
+    }
+
+    if (error.code === "P2002") {
+      return res.status(409).json({
+        error: "Kategoria me këtë emër ekziston tashmë!"
+      });
+    }
+
+    res.status(500).json({
+      error: "Gabim gjatë përditësimit të kategorisë!"
+    });
   }
 });
 
 router.delete("/:id", verifyToken, isAdmin, async (req, res) => {
   try {
+    if (!validId(req.params.id)) {
+      return res.status(400).json({
+        error: "ID nuk është valide!"
+      });
+    }
+
     await prisma.category.delete({
-      where: { id: parseInt(req.params.id) }
+      where: { id: Number(req.params.id) }
     });
 
-    res.json({ message: "Kategoria u fshi me sukses!" });
+    res.json({
+      message: "Kategoria u fshi me sukses!"
+    });
   } catch (error) {
-    const status = error.code === "P2025" ? 404 : error.code === "P2003" ? 409 : 500;
-    res.status(status).json({ error: error.message });
+    if (error.code === "P2025") {
+      return res.status(404).json({
+        error: "Kategoria nuk u gjet!"
+      });
+    }
+
+    if (error.code === "P2003") {
+      return res.status(409).json({
+        error: "Kategoria nuk mund të fshihet sepse ka paketa të lidhura!"
+      });
+    }
+
+    res.status(500).json({
+      error: "Gabim gjatë fshirjes së kategorisë!"
+    });
   }
 });
 
