@@ -229,6 +229,13 @@ router.put("/:id", verifyToken, isAdmin, async (req, res) => {
         };
       }
 
+      if (status === "PAID") {
+        await tx.booking.update({
+          where: { id: payment.bookingId },
+          data: { status: "CONFIRMED" }
+        });
+      }
+
       const updatedPayment = await tx.payment.findUnique({
         where: { id }
       });

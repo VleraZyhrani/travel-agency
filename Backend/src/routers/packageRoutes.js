@@ -52,7 +52,63 @@ function handleError(res, error, message, relationStatus = 400) {
 
 router.get("/", async (req, res) => {
   try {
+    const {
+      destinationId,
+      categoryId,
+      minPrice,
+      maxPrice,
+      search,
+      startDate
+    } = req.query;
+
+    const where = {};
+
+    if (destinationId !== undefined) {
+      if (!validInteger(destinationId)) {
+        return res.status(400).json({ error: "destinationId nuk është valid!" });
+      }
+      where.destinationId = Number(destinationId);
+    }
+
+    if (categoryId !== undefined) {
+      if (!validInteger(categoryId)) {
+        return res.status(400).json({ error: "categoryId nuk është valid!" });
+      }
+      where.categoryId = Number(categoryId);
+    }
+
+    if (minPrice !== undefined || maxPrice !== undefined) {
+      where.price = {};
+      if (minPrice !== undefined) {
+        if (!validPrice(minPrice)) {
+          return res.status(400).json({ error: "minPrice nuk është valid!" });
+        }
+        where.price.gte = String(minPrice);
+      }
+      if (maxPrice !== undefined) {
+        if (!validPrice(maxPrice)) {
+          return res.status(400).json({ error: "maxPrice nuk është valid!" });
+        }
+        where.price.lte = String(maxPrice);
+      }
+    }
+
+    if (startDate !== undefined) {
+      if (!validDate(startDate)) {
+        return res.status(400).json({ error: "startDate nuk është valide!" });
+      }
+      where.startDate = { gte: new Date(startDate) };
+    }
+
+    if (typeof search === "string" && search.trim()) {
+      where.OR = [
+        { title: { contains: search.trim() } },
+        { description: { contains: search.trim() } }
+      ];
+    }
+
     const packages = await prisma.package.findMany({
+      where,
       include: {
         destination: true,
         category: true

@@ -4,17 +4,31 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const prisma = require("../config/prisma");
 
+const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 // REGISTER
 router.post("/register", async (req, res) => {
   try {
-    const { fullName, email, password } = req.body;
+    const { fullName, email, password } = req.body || {};
 
-    if (!fullName || !email || !password) {
-      return res.status(400).json({ message: "Emri i plotë, email-i dhe fjalëkalimi janë të detyrueshëm!" });
+    if (
+      typeof fullName !== "string" ||
+      !fullName.trim() ||
+      typeof email !== "string" ||
+      !emailRegex.test(email.trim()) ||
+      typeof password !== "string" ||
+      password.length < 8 ||
+      Buffer.byteLength(password, "utf8") > 72
+    ) {
+      return res.status(400).json({
+        message: "Emri, email-i valid dhe fjalëkalimi (8–72 byte) janë të detyrueshëm!"
+      });
     }
 
+    const normalizedEmail = email.trim().toLowerCase();
+
     const existingUser = await prisma.user.findUnique({
-      where: { email }
+      where: { email: normalizedEmail }
     });
 
     if (existingUser) {
@@ -25,8 +39,8 @@ router.post("/register", async (req, res) => {
 
     const newUser = await prisma.user.create({
       data: {
-        fullName,
-        email,
+        fullName: fullName.trim(),
+        email: normalizedEmail,
         passwordHash: hashedPassword,
         role: "CLIENT"
       }
@@ -42,17 +56,33 @@ router.post("/register", async (req, res) => {
       }
     });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    console.error("Register error:", error);
+
+    if (error.code === "P2002") {
+      return res.status(409).json({
+        message: "Ky email është tashmë i regjistruar!"
+      });
+    }
+
+    return res.status(500).json({
+      message: "Gabim gjatë regjistrimit!"
+    });
   }
 });
 
 // LOGIN
 router.post("/login", async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const { email, password } = req.body || {};
+
+    if (typeof email !== "string" || typeof password !== "string") {
+      return res.status(400).json({ message: "Email-i dhe fjalëkalimi janë të detyrueshëm!" });
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
 
     const user = await prisma.user.findUnique({
-      where: { email }
+      where: { email: normalizedEmail }
     });
 
     if (!user) {
@@ -81,7 +111,11 @@ router.post("/login", async (req, res) => {
       }
     });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    console.error("Login error:", error);
+
+    return res.status(500).json({
+      message: "Gabim gjatë kyçjes!"
+    });
   }
 });
 
