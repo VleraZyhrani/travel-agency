@@ -1,19 +1,28 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+
 import MainLayout from "./layouts/MainLayout";
+import ProtectedRoute from "./components/ProtectedRoute";
+
 import Home from "./pages/Home";
 import CatalogPage from "./pages/CatalogPage";
 import Packages from "./pages/Packages";
 import PackageDetails from "./pages/PackageDetails";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import ClientDashboard from "./pages/ClientDashboard";
+import AdminDashboard from "./pages/AdminDashboard";
 
 import "./styles/auth.css";
+import "./styles/dashboard.css";
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
         <Route element={<MainLayout />}>
+
+          {/* Public Routes */}
+
           <Route index element={<Home />} />
 
           <Route
@@ -31,15 +40,33 @@ function App() {
             element={<PackageDetails />}
           />
 
-          <Route
-            path="/login"
-            element={<Login />}
-          />
+          <Route path="/login" element={<Login />} />
+
+          <Route path="/register" element={<Register />} />
+
+          {/* Client Routes */}
 
           <Route
-            path="/register"
-            element={<Register />}
-          />
+            element={<ProtectedRoute allowedRoles={["CLIENT"]} />}
+          >
+            <Route
+              path="/llogaria"
+              element={<ClientDashboard />}
+            />
+          </Route>
+
+          {/* Admin Routes */}
+
+          <Route
+            element={<ProtectedRoute allowedRoles={["ADMIN"]} />}
+          >
+            <Route
+              path="/admin"
+              element={<AdminDashboard />}
+            />
+          </Route>
+
+          {/* Page Not Found */}
 
           <Route
             path="*"

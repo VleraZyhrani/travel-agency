@@ -1,0 +1,35 @@
+/* Dashboard */
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(200px, 100%), 1fr)
+  );
+  gap: 24px;
+  margin: 30px 0;
+}
+
+/* Statistic Cards */
+
+.stat-card {
+  padding: 24px;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+}
+
+.stat-card svg {
+  color: #2563eb;
+}
+
+.stat-card h2 {
+  margin: 16px 0 8px;
+  font-size: 32px;
+}
+
+.stat-card p {
+  margin: 0;
+  color: #64748b;
+}

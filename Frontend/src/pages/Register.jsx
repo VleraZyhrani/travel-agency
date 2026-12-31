@@ -65,8 +65,13 @@ function Register() {
   }
 
   if (user) {
-    return <Navigate to="/" replace />;
-  }
+  return (
+    <Navigate
+      to={user.role === "ADMIN" ? "/admin" : "/llogaria"}
+      replace
+    />
+  );
+}
 
   return (
     <section className="auth-page">
