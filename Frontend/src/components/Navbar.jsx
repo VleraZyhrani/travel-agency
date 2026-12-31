@@ -46,10 +46,14 @@ function Navbar() {
       <div className="nav-auth">
         {user ? (
           <>
-            <span className="nav-user">
+            <NavLink
+              to="/profili"
+              className="nav-user"
+              title="Profili im"
+            >
               <UserRound size={20} />
               {user.fullName}
-            </span>
+            </NavLink>
 
             <button
               type="button"

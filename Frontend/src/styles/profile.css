@@ -1,0 +1,34 @@
+/* Profile Card */
+
+.profile-card {
+  max-width: 520px;
+}
+
+/* Profile Avatar */
+
+.profile-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  height: 80px;
+  margin: 0 auto 20px;
+  border-radius: 50%;
+  background: #dbeafe;
+  color: #2563eb;
+}
+
+/* Read-only Fields */
+
+.profile-card input[readonly] {
+  background: #f1f5f9;
+  color: #64748b;
+  cursor: default;
+}
+
+/* Profile Navigation */
+
+.nav-user:hover,
+.nav-user.active {
+  color: #2563eb;
+}

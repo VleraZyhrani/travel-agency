@@ -11,9 +11,11 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import ClientDashboard from "./pages/ClientDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
+import Profile from "./pages/Profile";
 
 import "./styles/auth.css";
 import "./styles/dashboard.css";
+import "./styles/profile.css";
 
 function App() {
   return (
@@ -40,14 +42,37 @@ function App() {
             element={<PackageDetails />}
           />
 
-          <Route path="/login" element={<Login />} />
+          <Route
+            path="/login"
+            element={<Login />}
+          />
 
-          <Route path="/register" element={<Register />} />
+          <Route
+            path="/register"
+            element={<Register />}
+          />
+
+          {/* Authenticated Users */}
+
+          <Route
+            element={
+              <ProtectedRoute
+                allowedRoles={["ADMIN", "CLIENT"]}
+              />
+            }
+          >
+            <Route
+              path="/profili"
+              element={<Profile />}
+            />
+          </Route>
 
           {/* Client Routes */}
 
           <Route
-            element={<ProtectedRoute allowedRoles={["CLIENT"]} />}
+            element={
+              <ProtectedRoute allowedRoles={["CLIENT"]} />
+            }
           >
             <Route
               path="/llogaria"
@@ -58,7 +83,9 @@ function App() {
           {/* Admin Routes */}
 
           <Route
-            element={<ProtectedRoute allowedRoles={["ADMIN"]} />}
+            element={
+              <ProtectedRoute allowedRoles={["ADMIN"]} />
+            }
           >
             <Route
               path="/admin"
@@ -72,6 +99,7 @@ function App() {
             path="*"
             element={<h1>Faqja nuk u gjet!</h1>}
           />
+
         </Route>
       </Routes>
     </BrowserRouter>
