@@ -4,6 +4,10 @@ import Home from "./pages/Home";
 import CatalogPage from "./pages/CatalogPage";
 import Packages from "./pages/Packages";
 import PackageDetails from "./pages/PackageDetails";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+
+import "./styles/auth.css";
 
 function App() {
   return (
@@ -25,6 +29,16 @@ function App() {
           <Route
             path="/paketat/:id"
             element={<PackageDetails />}
+          />
+
+          <Route
+            path="/login"
+            element={<Login />}
+          />
+
+          <Route
+            path="/register"
+            element={<Register />}
           />
 
           <Route

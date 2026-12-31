@@ -1,7 +1,16 @@
-import { NavLink } from "react-router-dom";
-import { Compass } from "lucide-react";
+import { NavLink, useNavigate } from "react-router-dom";
+import { Compass, UserRound, LogOut } from "lucide-react";
+import { useAuth } from "../context/useAuth";
 
 function Navbar() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  function handleLogout() {
+    logout();
+    navigate("/", { replace: true });
+  }
+
   return (
     <header className="navbar">
       <NavLink to="/" className="brand">
@@ -22,6 +31,36 @@ function Navbar() {
           Paketat
         </NavLink>
       </nav>
+
+      <div className="nav-auth">
+        {user ? (
+          <>
+            <span className="nav-user">
+              <UserRound size={20} />
+              {user.fullName}
+            </span>
+
+            <button
+              type="button"
+              className="button secondary"
+              onClick={handleLogout}
+            >
+              <LogOut size={18} />
+              Dil
+            </button>
+          </>
+        ) : (
+          <>
+            <NavLink to="/login" className="button secondary">
+              Kyçu
+            </NavLink>
+
+            <NavLink to="/register" className="button">
+              Regjistrohu
+            </NavLink>
+          </>
+        )}
+      </div>
     </header>
   );
 }
