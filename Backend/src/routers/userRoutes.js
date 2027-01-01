@@ -21,7 +21,7 @@ router.get("/", verifyToken, isAdmin, async (req, res) => {
     res.json(users);
   } catch (error) {
     res.status(500).json({
-      message: "Gabim gjatë marrjes së përdoruesve!"
+      message: "Error retrieving users!"
     });
   }
 });
@@ -39,13 +39,13 @@ router.post("/", verifyToken, isAdmin, async (req, res) => {
       Buffer.byteLength(password, "utf8") > 72
     ) {
       return res.status(400).json({
-        message: "Të dhënat e përdoruesit nuk janë valide!"
+        message: "The user details are invalid!"
       });
     }
 
     if (!["ADMIN", "CLIENT"].includes(role)) {
       return res.status(400).json({
-        message: "Roli nuk është valid!"
+        message: "The role is invalid!"
       });
     }
 
@@ -65,12 +65,12 @@ router.post("/", verifyToken, isAdmin, async (req, res) => {
   } catch (error) {
     if (error.code === "P2002") {
       return res.status(409).json({
-        message: "Ky email është tashmë i regjistruar!"
+        message: "This email address is already registered!"
       });
     }
 
     res.status(500).json({
-      message: "Gabim gjatë krijimit të përdoruesit!"
+      message: "Error creating the user!"
     });
   }
 });
@@ -86,19 +86,19 @@ router.put("/:id", verifyToken, async (req, res) => {
       id > 2147483647
     ) {
       return res.status(400).json({
-        message: "ID nuk është valide!"
+        message: "ID is invalid!"
       });
     }
 
     if (req.user.id !== id && req.user.role !== "ADMIN") {
       return res.status(403).json({
-        message: "Nuk keni autorizim për këtë veprim!"
+        message: "You are not authorized for this action!"
       });
     }
 
     if (req.user.role !== "ADMIN" && role !== undefined) {
       return res.status(403).json({
-        message: "Nuk mund ta ndryshoni rolin!"
+        message: "You cannot change the role!"
       });
     }
 
@@ -107,7 +107,7 @@ router.put("/:id", verifyToken, async (req, res) => {
       !["ADMIN", "CLIENT"].includes(role)
     ) {
       return res.status(400).json({
-        message: "Roli nuk është valid!"
+        message: "The role is invalid!"
       });
     }
 
@@ -119,7 +119,7 @@ router.put("/:id", verifyToken, async (req, res) => {
           !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())))
     ) {
       return res.status(400).json({
-        message: "Të dhënat nuk janë valide!"
+        message: "The details are invalid!"
       });
     }
 
@@ -134,24 +134,24 @@ router.put("/:id", verifyToken, async (req, res) => {
     });
 
     res.json({
-      message: "Përdoruesi u përditësua!",
+      message: "The user was updated!",
       data: updatedUser
     });
   } catch (error) {
     if (error.code === "P2025") {
       return res.status(404).json({
-        message: "Përdoruesi nuk u gjet!"
+        message: "User not found!"
       });
     }
 
     if (error.code === "P2002") {
       return res.status(409).json({
-        message: "Ky email është tashmë në përdorim!"
+        message: "This email address is already in use!"
       });
     }
 
     res.status(500).json({
-      message: "Gabim gjatë përditësimit të përdoruesit!"
+      message: "Error updating the user!"
     });
   }
 });
@@ -166,7 +166,7 @@ router.delete("/:id", verifyToken, isAdmin, async (req, res) => {
       id > 2147483647
     ) {
       return res.status(400).json({
-        message: "ID nuk është valide!"
+        message: "ID is invalid!"
       });
     }
 
@@ -192,34 +192,34 @@ router.delete("/:id", verifyToken, isAdmin, async (req, res) => {
 
     if (!deleted) {
       return res.status(409).json({
-        message: "Përdoruesi nuk mund të fshihet sepse ka rezervime!"
+        message: "The user cannot be deleted because they have bookings!"
       });
     }
 
     res.json({
-      message: "Përdoruesi u fshi me sukses!"
+      message: "The user was deleted successfully!"
     });
   } catch (error) {
     if (error.code === "P2025") {
       return res.status(404).json({
-        message: "Përdoruesi nuk u gjet!"
+        message: "User not found!"
       });
     }
 
     if (error.code === "P2003") {
       return res.status(409).json({
-        message: "Përdoruesi ka të dhëna të lidhura!"
+        message: "The user has related records!"
       });
     }
 
     if (error.code === "P2034") {
       return res.status(409).json({
-        message: "Konflikt gjatë fshirjes. Provojeni përsëri!"
+        message: "A deletion conflict occurred. Please try again!"
       });
     }
 
     res.status(500).json({
-      message: "Gabim gjatë fshirjes së përdoruesit!"
+      message: "Error deleting the user!"
     });
   }
 });

@@ -18,7 +18,7 @@ router.get("/", async (req, res) => {
     res.json(categories);
   } catch (error) {
     res.status(500).json({
-      error: "Gabim gjatë marrjes së kategorive!"
+      error: "Error retrieving categories!"
     });
   }
 });
@@ -27,7 +27,7 @@ router.get("/:id", async (req, res) => {
   try {
     if (!validId(req.params.id)) {
       return res.status(400).json({
-        error: "ID nuk është valide!"
+        error: "ID is invalid!"
       });
     }
 
@@ -38,14 +38,14 @@ router.get("/:id", async (req, res) => {
 
     if (!category) {
       return res.status(404).json({
-        error: "Kategoria nuk u gjet!"
+        error: "Category not found!"
       });
     }
 
     res.json(category);
   } catch (error) {
     res.status(500).json({
-      error: "Gabim gjatë marrjes së kategorisë!"
+      error: "Error retrieving the category!"
     });
   }
 });
@@ -56,13 +56,13 @@ router.post("/", verifyToken, isAdmin, async (req, res) => {
 
     if (typeof name !== "string" || !name.trim()) {
       return res.status(400).json({
-        error: "Emri i kategorisë është i detyrueshëm!"
+        error: "The category name is required!"
       });
     }
 
     if (description != null && typeof description !== "string") {
       return res.status(400).json({
-        error: "Përshkrimi nuk është valid!"
+        error: "The description is invalid!"
       });
     }
 
@@ -77,12 +77,12 @@ router.post("/", verifyToken, isAdmin, async (req, res) => {
   } catch (error) {
     if (error.code === "P2002") {
       return res.status(409).json({
-        error: "Kategoria me këtë emër ekziston tashmë!"
+        error: "A category with this name already exists!"
       });
     }
 
     res.status(500).json({
-      error: "Gabim gjatë krijimit të kategorisë!"
+      error: "Error creating the category!"
     });
   }
 });
@@ -91,7 +91,7 @@ router.put("/:id", verifyToken, isAdmin, async (req, res) => {
   try {
     if (!validId(req.params.id)) {
       return res.status(400).json({
-        error: "ID nuk është valide!"
+        error: "ID is invalid!"
       });
     }
 
@@ -102,13 +102,13 @@ router.put("/:id", verifyToken, isAdmin, async (req, res) => {
       (typeof name !== "string" || !name.trim())
     ) {
       return res.status(400).json({
-        error: "Emri i kategorisë nuk është valid!"
+        error: "The category name is invalid!"
       });
     }
 
     if (description != null && typeof description !== "string") {
       return res.status(400).json({
-        error: "Përshkrimi nuk është valid!"
+        error: "The description is invalid!"
       });
     }
 
@@ -121,24 +121,24 @@ router.put("/:id", verifyToken, isAdmin, async (req, res) => {
     });
 
     res.json({
-      message: "Kategoria u përditësua me sukses!",
+      message: "The category was updated successfully!",
       data: updatedCategory
     });
   } catch (error) {
     if (error.code === "P2025") {
       return res.status(404).json({
-        error: "Kategoria nuk u gjet!"
+        error: "Category not found!"
       });
     }
 
     if (error.code === "P2002") {
       return res.status(409).json({
-        error: "Kategoria me këtë emër ekziston tashmë!"
+        error: "A category with this name already exists!"
       });
     }
 
     res.status(500).json({
-      error: "Gabim gjatë përditësimit të kategorisë!"
+      error: "Error updating the category!"
     });
   }
 });
@@ -147,7 +147,7 @@ router.delete("/:id", verifyToken, isAdmin, async (req, res) => {
   try {
     if (!validId(req.params.id)) {
       return res.status(400).json({
-        error: "ID nuk është valide!"
+        error: "ID is invalid!"
       });
     }
 
@@ -156,23 +156,23 @@ router.delete("/:id", verifyToken, isAdmin, async (req, res) => {
     });
 
     res.json({
-      message: "Kategoria u fshi me sukses!"
+      message: "The category was deleted successfully!"
     });
   } catch (error) {
     if (error.code === "P2025") {
       return res.status(404).json({
-        error: "Kategoria nuk u gjet!"
+        error: "Category not found!"
       });
     }
 
     if (error.code === "P2003") {
       return res.status(409).json({
-        error: "Kategoria nuk mund të fshihet sepse ka paketa të lidhura!"
+        error: "The category cannot be deleted because it has related packages!"
       });
     }
 
     res.status(500).json({
-      error: "Gabim gjatë fshirjes së kategorisë!"
+      error: "Error deleting the category!"
     });
   }
 });

@@ -6,7 +6,7 @@ const verifyToken = async (req, res, next) => {
 
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
     return res.status(401).json({
-      message: "Qasja u refuzua! Mungon token-i."
+      message: "Access denied! A token is missing."
     });
   }
 
@@ -14,7 +14,7 @@ const verifyToken = async (req, res, next) => {
 
   if (!process.env.JWT_SECRET) {
     return res.status(500).json({
-      message: "Gabim në konfigurimin e serverit!"
+      message: "Server configuration error!"
     });
   }
 
@@ -26,13 +26,13 @@ const verifyToken = async (req, res, next) => {
     });
   } catch (error) {
     return res.status(401).json({
-      message: "Token-i është i pavlefshëm ose ka skaduar!"
+      message: "The token is invalid or has expired!"
     });
   }
 
   if (!Number.isInteger(decoded.id) || decoded.id <= 0) {
     return res.status(401).json({
-      message: "Token-i nuk është valid!"
+      message: "The token is invalid!"
     });
   }
 
@@ -48,13 +48,13 @@ const verifyToken = async (req, res, next) => {
 
     if (!user) {
       return res.status(401).json({
-        message: "Përdoruesi nuk ekziston!"
+        message: "The user does not exist!"
       });
     }
 
     if (!["ADMIN", "CLIENT"].includes(user.role)) {
       return res.status(403).json({
-        message: "Roli i përdoruesit nuk është valid!"
+        message: "The user role is invalid!"
       });
     }
 
@@ -63,7 +63,7 @@ const verifyToken = async (req, res, next) => {
     next();
   } catch (error) {
     return res.status(500).json({
-      message: "Gabim gjatë verifikimit të përdoruesit!"
+      message: "Error verifying the user!"
     });
   }
 };
@@ -71,7 +71,7 @@ const verifyToken = async (req, res, next) => {
 const isAdmin = (req, res, next) => {
   if (!req.user || req.user.role !== "ADMIN") {
     return res.status(403).json({
-      message: "Vetëm administratorët kanë të drejtë për këtë veprim!"
+      message: "Only administrators are authorized for this action."
     });
   }
 

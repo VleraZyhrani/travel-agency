@@ -32,7 +32,7 @@ router.get("/", async (req, res) => {
     res.json(hotels);
   } catch (error) {
     res.status(500).json({
-      error: "Gabim gjatë marrjes së hoteleve!"
+      error: "Error retrieving hotels!"
     });
   }
 });
@@ -41,7 +41,7 @@ router.get("/:id", async (req, res) => {
   try {
     if (!validInteger(req.params.id)) {
       return res.status(400).json({
-        error: "ID nuk është valide!"
+        error: "ID is invalid!"
       });
     }
 
@@ -51,14 +51,14 @@ router.get("/:id", async (req, res) => {
 
     if (!hotel) {
       return res.status(404).json({
-        error: "Hoteli nuk u gjet!"
+        error: "Hotel not found!"
       });
     }
 
     res.json(hotel);
   } catch (error) {
     res.status(500).json({
-      error: "Gabim gjatë marrjes së hotelit!"
+      error: "Error retrieving the hotel!"
     });
   }
 });
@@ -79,31 +79,31 @@ router.post("/", verifyToken, isAdmin, async (req, res) => {
       typeof city !== "string" || !city.trim()
     ) {
       return res.status(400).json({
-        error: "Emri dhe qyteti janë të detyrueshëm!"
+        error: "Name and city are required!"
       });
     }
 
     if (address != null && typeof address !== "string") {
       return res.status(400).json({
-        error: "Adresa nuk është valide!"
+        error: "The address is invalid!"
       });
     }
 
     if (!validPrice(nightlyPrice)) {
       return res.status(400).json({
-        error: "Çmimi për natë nuk është valid!"
+        error: "The nightly price is invalid!"
       });
     }
 
     if (!validInteger(availableRooms, 0)) {
       return res.status(400).json({
-        error: "Numri i dhomave nuk është valid!"
+        error: "The number of rooms is invalid!"
       });
     }
 
     if (!validInteger(packageId)) {
       return res.status(400).json({
-        error: "Package ID nuk është valide!"
+        error: "Package ID is invalid!"
       });
     }
 
@@ -122,12 +122,12 @@ router.post("/", verifyToken, isAdmin, async (req, res) => {
   } catch (error) {
     if (error.code === "P2003") {
       return res.status(400).json({
-        error: "Paketa e zgjedhur nuk ekziston!"
+        error: "The selected package does not exist!"
       });
     }
 
     res.status(500).json({
-      error: "Gabim gjatë krijimit të hotelit!"
+      error: "Error creating the hotel!"
     });
   }
 });
@@ -136,7 +136,7 @@ router.put("/:id", verifyToken, isAdmin, async (req, res) => {
   try {
     if (!validInteger(req.params.id)) {
       return res.status(400).json({
-        error: "ID nuk është valide!"
+        error: "ID is invalid!"
       });
     }
 
@@ -155,13 +155,13 @@ router.put("/:id", verifyToken, isAdmin, async (req, res) => {
         (typeof city !== "string" || !city.trim()))
     ) {
       return res.status(400).json({
-        error: "Emri ose qyteti nuk është valid!"
+        error: "Name or city is invalid!"
       });
     }
 
     if (address != null && typeof address !== "string") {
       return res.status(400).json({
-        error: "Adresa nuk është valide!"
+        error: "The address is invalid!"
       });
     }
 
@@ -170,7 +170,7 @@ router.put("/:id", verifyToken, isAdmin, async (req, res) => {
       !validPrice(nightlyPrice)
     ) {
       return res.status(400).json({
-        error: "Çmimi për natë nuk është valid!"
+        error: "The nightly price is invalid!"
       });
     }
 
@@ -179,7 +179,7 @@ router.put("/:id", verifyToken, isAdmin, async (req, res) => {
       !validInteger(availableRooms, 0)
     ) {
       return res.status(400).json({
-        error: "Numri i dhomave nuk është valid!"
+        error: "The number of rooms is invalid!"
       });
     }
 
@@ -203,18 +203,18 @@ router.put("/:id", verifyToken, isAdmin, async (req, res) => {
     });
 
     res.json({
-      message: "Hoteli u perditesua me sukses!",
+      message: "The hotel was updated successfully!",
       data: updatedHotel
     });
   } catch (error) {
     if (error.code === "P2025") {
       return res.status(404).json({
-        error: "Hoteli nuk u gjet!"
+        error: "Hotel not found!"
       });
     }
 
     res.status(500).json({
-      error: "Gabim gjatë përditësimit të hotelit!"
+      error: "Error updating the hotel!"
     });
   }
 });
@@ -223,7 +223,7 @@ router.delete("/:id", verifyToken, isAdmin, async (req, res) => {
   try {
     if (!validInteger(req.params.id)) {
       return res.status(400).json({
-        error: "ID nuk është valide!"
+        error: "ID is invalid!"
       });
     }
 
@@ -232,23 +232,23 @@ router.delete("/:id", verifyToken, isAdmin, async (req, res) => {
     });
 
     res.json({
-      message: "Hoteli u fshi me sukses!"
+      message: "The hotel was deleted successfully!"
     });
   } catch (error) {
     if (error.code === "P2025") {
       return res.status(404).json({
-        error: "Hoteli nuk u gjet!"
+        error: "Hotel not found!"
       });
     }
 
     if (error.code === "P2003") {
       return res.status(409).json({
-        error: "Hoteli ka të dhëna të lidhura!"
+        error: "The hotel has related records!"
       });
     }
 
     res.status(500).json({
-      error: "Gabim gjatë fshirjes së hotelit!"
+      error: "Error deleting the hotel!"
     });
   }
 });

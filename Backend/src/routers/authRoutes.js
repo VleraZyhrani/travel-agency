@@ -21,7 +21,7 @@ router.post("/register", async (req, res) => {
       Buffer.byteLength(password, "utf8") > 72
     ) {
       return res.status(400).json({
-        message: "Emri, email-i valid dhe fjalëkalimi (8–72 byte) janë të detyrueshëm!"
+        message: "Name, a valid email address, and a password (8–72 bytes) are required!"
       });
     }
 
@@ -32,7 +32,7 @@ router.post("/register", async (req, res) => {
     });
 
     if (existingUser) {
-      return res.status(400).json({ message: "Ky email është tashmë i regjistruar!" });
+      return res.status(400).json({ message: "This email address is already registered!" });
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
@@ -47,7 +47,7 @@ router.post("/register", async (req, res) => {
     });
 
     res.status(201).json({
-      message: "Regjistrimi u krye me sukses!",
+      message: "Registration completed successfully!",
       user: {
         id: newUser.id,
         fullName: newUser.fullName,
@@ -60,12 +60,12 @@ router.post("/register", async (req, res) => {
 
     if (error.code === "P2002") {
       return res.status(409).json({
-        message: "Ky email është tashmë i regjistruar!"
+        message: "This email address is already registered!"
       });
     }
 
     return res.status(500).json({
-      message: "Gabim gjatë regjistrimit!"
+      message: "Registration failed!"
     });
   }
 });
@@ -76,7 +76,7 @@ router.post("/login", async (req, res) => {
     const { email, password } = req.body || {};
 
     if (typeof email !== "string" || typeof password !== "string") {
-      return res.status(400).json({ message: "Email-i dhe fjalëkalimi janë të detyrueshëm!" });
+      return res.status(400).json({ message: "Email address and password are required!" });
     }
 
     const normalizedEmail = email.trim().toLowerCase();
@@ -86,12 +86,12 @@ router.post("/login", async (req, res) => {
     });
 
     if (!user) {
-      return res.status(401).json({ message: "Kredencialet janë të pasakta!" });
+      return res.status(401).json({ message: "Invalid credentials!" });
     }
 
     const isMatch = await bcrypt.compare(password, user.passwordHash);
     if (!isMatch) {
-      return res.status(401).json({ message: "Kredencialet janë të pasakta!" });
+      return res.status(401).json({ message: "Invalid credentials!" });
     }
 
     const token = jwt.sign(
@@ -101,7 +101,7 @@ router.post("/login", async (req, res) => {
     );
 
     res.json({
-      message: "Kyçja u krye me sukses!",
+      message: "Login completed successfully!",
       token,
       user: {
         id: user.id,
@@ -114,7 +114,7 @@ router.post("/login", async (req, res) => {
     console.error("Login error:", error);
 
     return res.status(500).json({
-      message: "Gabim gjatë kyçjes!"
+      message: "Login failed!"
     });
   }
 });

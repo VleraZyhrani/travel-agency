@@ -14,11 +14,11 @@ function ProtectedRoute({ allowedRoles }) {
         <h1>Qasja u refuzua!</h1>
 
         <p>
-          Nuk keni autorizim për të vizituar këtë faqe.
+          You are not authorized to view this page.
         </p>
 
         <Link to="/" className="button">
-          Kthehu në ballinë
+          Back to home
         </Link>
       </section>
     );

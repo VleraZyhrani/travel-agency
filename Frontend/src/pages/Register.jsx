@@ -20,7 +20,7 @@ function Register() {
     setError("");
 
     if (!fullName.trim()) {
-      setError("Emri dhe mbiemri janë të detyrueshëm!");
+      setError("Full name is required.");
       return;
     }
 
@@ -29,13 +29,13 @@ function Register() {
       new TextEncoder().encode(password).length > 72
     ) {
       setError(
-        "Fjalëkalimi duhet të ketë të paktën 8 karaktere dhe maksimumi 72 byte!"
+        "Password must contain at least 8 characters and no more than 72 bytes."
       );
       return;
     }
 
     if (password !== confirmPassword) {
-      setError("Fjalëkalimet nuk përputhen!");
+      setError("Passwords do not match.");
       return;
     }
 
@@ -57,7 +57,7 @@ function Register() {
     } catch (err) {
       setError(
         err.response?.data?.message ||
-        "Regjistrimi dështoi. Provoni përsëri!"
+        "Registration failed. Please try again."
       );
     } finally {
       setLoading(false);
@@ -67,7 +67,7 @@ function Register() {
   if (user) {
   return (
     <Navigate
-      to={user.role === "ADMIN" ? "/admin" : "/llogaria"}
+      to={user.role === "ADMIN" ? "/admin" : "/account"}
       replace
     />
   );
@@ -76,9 +76,9 @@ function Register() {
   return (
     <section className="auth-page">
       <div className="auth-card">
-        <h1>Krijoni llogarinë tuaj</h1>
+        <h1>Create your account</h1>
 
-        <p>Filloni të eksploroni destinacionet tona.</p>
+        <p>Start exploring our destinations.</p>
 
         {error && (
           <p className="error" role="alert">
@@ -88,13 +88,13 @@ function Register() {
 
         <form className="auth-form" onSubmit={handleSubmit}>
           <label htmlFor="register-name">
-            Emri dhe mbiemri
+            Full name
           </label>
 
           <input
             id="register-name"
             type="text"
-            placeholder="Emri dhe mbiemri"
+            placeholder="Full name"
             value={fullName}
             onChange={(event) =>
               setFullName(event.target.value)
@@ -108,7 +108,7 @@ function Register() {
           <input
             id="register-email"
             type="email"
-            placeholder="Shkruani email-in"
+            placeholder="Enter your email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             autoComplete="email"
@@ -116,14 +116,14 @@ function Register() {
           />
 
           <label htmlFor="register-password">
-            Fjalëkalimi
+            Password
           </label>
 
           <div className="password-field">
             <input
               id="register-password"
               type={showPassword ? "text" : "password"}
-              placeholder="Minimumi 8 karaktere"
+              placeholder="At least 8 characters"
               value={password}
               onChange={(event) =>
                 setPassword(event.target.value)
@@ -138,8 +138,8 @@ function Register() {
               className="password-toggle"
               aria-label={
                 showPassword
-                  ? "Fshih fjalëkalimin"
-                  : "Shfaq fjalëkalimin"
+                  ? "Hide password"
+                  : "Show password"
               }
               onClick={() => setShowPassword(!showPassword)}
             >
@@ -152,13 +152,13 @@ function Register() {
           </div>
 
           <label htmlFor="confirm-password">
-            Konfirmo fjalëkalimin
+            Confirm password
           </label>
 
           <input
             id="confirm-password"
             type={showPassword ? "text" : "password"}
-            placeholder="Përsëritni fjalëkalimin"
+            placeholder="Repeat your password"
             value={confirmPassword}
             onChange={(event) =>
               setConfirmPassword(event.target.value)
@@ -173,14 +173,14 @@ function Register() {
             disabled={loading}
           >
             {loading
-              ? "Duke u regjistruar..."
-              : "Regjistrohu"}
+              ? "Creating account..."
+              : "Register"}
           </button>
         </form>
 
         <p className="auth-footer">
-          Keni tashmë një llogari?{" "}
-          <Link to="/login">Kyçuni</Link>
+          Already have an account?{" "}
+          <Link to="/login">Login</Link>
         </p>
       </div>
     </section>

@@ -18,7 +18,7 @@ function Profile() {
     setSuccess("");
 
     if (!fullName.trim() || !email.trim()) {
-      setError("Të gjitha fushat janë të detyrueshme!");
+      setError("All fields are required.");
       return;
     }
 
@@ -33,11 +33,11 @@ function Profile() {
       setFullName(updatedUser.fullName);
       setEmail(updatedUser.email);
 
-      setSuccess("Profili u përditësua me sukses!");
+      setSuccess("Profile updated successfully.");
     } catch (err) {
       setError(
         err.response?.data?.message ||
-        "Gabim gjatë përditësimit të profilit!"
+        "Could not update the profile."
       );
     } finally {
       setLoading(false);
@@ -58,10 +58,10 @@ function Profile() {
           <UserRound size={40} />
         </div>
 
-        <h1>Profili im</h1>
+        <h1>My Profile</h1>
 
         <p>
-          Menaxhoni të dhënat tuaja personale.
+          Manage your personal information.
         </p>
 
         {error && (
@@ -81,7 +81,7 @@ function Profile() {
           onSubmit={handleSubmit}
         >
           <label htmlFor="profile-name">
-            Emri dhe mbiemri
+            Full name
           </label>
 
           <input
@@ -113,7 +113,7 @@ function Profile() {
           />
 
           <label htmlFor="profile-role">
-            Roli i përdoruesit
+            User role
           </label>
 
           <input
@@ -122,7 +122,7 @@ function Profile() {
             value={
               user.role === "ADMIN"
                 ? "Administrator"
-                : "Klient"
+                : "Client"
             }
             readOnly
           />
@@ -135,8 +135,8 @@ function Profile() {
             <Save size={18} />
 
             {loading
-              ? "Duke u ruajtur..."
-              : "Ruaj ndryshimet"}
+              ? "Saving..."
+              : "Save changes"}
           </button>
 
           <button
@@ -145,7 +145,7 @@ function Profile() {
             onClick={handleReset}
             disabled={loading}
           >
-            Anulo ndryshimet
+            Cancel changes
           </button>
         </form>
       </div>

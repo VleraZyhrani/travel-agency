@@ -30,7 +30,7 @@ router.get("/", async (req, res) => {
     res.json(reviews);
   } catch (error) {
     res.status(500).json({
-      message: "Gabim gjatë marrjes së vlerësimeve!"
+      message: "Error retrieving reviews!"
     });
   }
 });
@@ -39,7 +39,7 @@ router.get("/:id", async (req, res) => {
   try {
     if (!validId(req.params.id)) {
       return res.status(400).json({
-        message: "ID nuk është valide!"
+        message: "ID is invalid!"
       });
     }
 
@@ -52,14 +52,14 @@ router.get("/:id", async (req, res) => {
 
     if (!review) {
       return res.status(404).json({
-        message: "Vlerësimi nuk u gjet!"
+        message: "Review not found!"
       });
     }
 
     res.json(review);
   } catch (error) {
     res.status(500).json({
-      message: "Gabim gjatë marrjes së vlerësimit!"
+      message: "Error retrieving the review!"
     });
   }
 });
@@ -75,13 +75,13 @@ router.post("/", verifyToken, async (req, res) => {
 
     if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
       return res.status(400).json({
-        message: "Rating duhet të jetë nga 1 deri në 5!"
+        message: "Rating must be between 1 and 5!"
       });
     }
 
     if ((destinationId == null) === (packageId == null)) {
       return res.status(400).json({
-        message: "Zgjedh vetëm destinationId ose packageId!"
+        message: "Choose only destinationId or packageId!"
       });
     }
 
@@ -90,7 +90,7 @@ router.post("/", verifyToken, async (req, res) => {
       (packageId != null && !validId(packageId))
     ) {
       return res.status(400).json({
-        message: "ID nuk është valide!"
+        message: "ID is invalid!"
       });
     }
 
@@ -99,7 +99,7 @@ router.post("/", verifyToken, async (req, res) => {
       (typeof comment !== "string" || comment.length > 2000)
     ) {
       return res.status(400).json({
-        message: "Komenti nuk është valid!"
+        message: "The comment is invalid!"
       });
     }
 
@@ -122,12 +122,12 @@ router.post("/", verifyToken, async (req, res) => {
   } catch (error) {
     if (error.code === "P2003") {
       return res.status(400).json({
-        message: "Destinacioni ose paketa nuk ekziston!"
+        message: "The destination or package does not exist!"
       });
     }
 
     res.status(500).json({
-      message: "Gabim gjatë krijimit të vlerësimit!"
+      message: "Error creating the review!"
     });
   }
 });
@@ -136,7 +136,7 @@ router.put("/:id", verifyToken, async (req, res) => {
   try {
     if (!validId(req.params.id)) {
       return res.status(400).json({
-        message: "ID nuk është valide!"
+        message: "ID is invalid!"
       });
     }
 
@@ -149,7 +149,7 @@ router.put("/:id", verifyToken, async (req, res) => {
 
     if (!review) {
       return res.status(404).json({
-        message: "Vlerësimi nuk u gjet!"
+        message: "Review not found!"
       });
     }
 
@@ -158,7 +158,7 @@ router.put("/:id", verifyToken, async (req, res) => {
       req.user.role !== "ADMIN"
     ) {
       return res.status(403).json({
-        message: "Nuk keni autorizim për këtë vlerësim!"
+        message: "You are not authorized for this review!"
       });
     }
 
@@ -167,7 +167,7 @@ router.put("/:id", verifyToken, async (req, res) => {
       (!Number.isInteger(rating) || rating < 1 || rating > 5)
     ) {
       return res.status(400).json({
-        message: "Rating duhet të jetë nga 1 deri në 5!"
+        message: "Rating must be between 1 and 5!"
       });
     }
 
@@ -176,7 +176,7 @@ router.put("/:id", verifyToken, async (req, res) => {
       (typeof comment !== "string" || comment.length > 2000)
     ) {
       return res.status(400).json({
-        message: "Komenti nuk është valid!"
+        message: "The comment is invalid!"
       });
     }
 
@@ -187,18 +187,18 @@ router.put("/:id", verifyToken, async (req, res) => {
     });
 
     res.json({
-      message: "Vlerësimi u përditësua me sukses!",
+      message: "The review was updated successfully!",
       data: updatedReview
     });
   } catch (error) {
     if (error.code === "P2025") {
       return res.status(404).json({
-        message: "Vlerësimi nuk u gjet!"
+        message: "Review not found!"
       });
     }
 
     res.status(500).json({
-      message: "Gabim gjatë përditësimit të vlerësimit!"
+      message: "Error updating the review!"
     });
   }
 });
@@ -207,7 +207,7 @@ router.delete("/:id", verifyToken, async (req, res) => {
   try {
     if (!validId(req.params.id)) {
       return res.status(400).json({
-        message: "ID nuk është valide!"
+        message: "ID is invalid!"
       });
     }
 
@@ -219,7 +219,7 @@ router.delete("/:id", verifyToken, async (req, res) => {
 
     if (!review) {
       return res.status(404).json({
-        message: "Vlerësimi nuk u gjet!"
+        message: "Review not found!"
       });
     }
 
@@ -228,7 +228,7 @@ router.delete("/:id", verifyToken, async (req, res) => {
       req.user.role !== "ADMIN"
     ) {
       return res.status(403).json({
-        message: "Nuk keni autorizim për këtë veprim!"
+        message: "You are not authorized for this action!"
       });
     }
 
@@ -237,17 +237,17 @@ router.delete("/:id", verifyToken, async (req, res) => {
     });
 
     res.json({
-      message: "Vlerësimi u fshi me sukses!"
+      message: "The review was deleted successfully!"
     });
   } catch (error) {
     if (error.code === "P2025") {
       return res.status(404).json({
-        message: "Vlerësimi nuk u gjet!"
+        message: "Review not found!"
       });
     }
 
     res.status(500).json({
-      message: "Gabim gjatë fshirjes së vlerësimit!"
+      message: "Error deleting the review!"
     });
   }
 });

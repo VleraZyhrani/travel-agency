@@ -31,19 +31,19 @@ function validDate(value) {
 function handleError(res, error, message, relationStatus = 400) {
   if (error.code === "P2025") {
     return res.status(404).json({
-      error: "Paketa nuk eshte gjetur!"
+      error: "Package not found!"
     });
   }
 
   if (error.code === "P2003") {
     return res.status(relationStatus).json({
-      error: "Paketa ka te dhena te lidhura ose referenca te pavlefshme!"
+      error: "The package has related records or invalid references!"
     });
   }
 
   if (error.code === "P2034") {
     return res.status(409).json({
-      error: "Konflikt gjate ndryshimit. Provojeni perseri!"
+      error: "A conflict occurred while updating. Please try again!"
     });
   }
 
@@ -65,14 +65,14 @@ router.get("/", async (req, res) => {
 
     if (destinationId !== undefined) {
       if (!validInteger(destinationId)) {
-        return res.status(400).json({ error: "destinationId nuk është valid!" });
+        return res.status(400).json({ error: "destinationId is invalid!" });
       }
       where.destinationId = Number(destinationId);
     }
 
     if (categoryId !== undefined) {
       if (!validInteger(categoryId)) {
-        return res.status(400).json({ error: "categoryId nuk është valid!" });
+        return res.status(400).json({ error: "categoryId is invalid!" });
       }
       where.categoryId = Number(categoryId);
     }
@@ -81,13 +81,13 @@ router.get("/", async (req, res) => {
       where.price = {};
       if (minPrice !== undefined) {
         if (!validPrice(minPrice)) {
-          return res.status(400).json({ error: "minPrice nuk është valid!" });
+          return res.status(400).json({ error: "minPrice is invalid!" });
         }
         where.price.gte = String(minPrice);
       }
       if (maxPrice !== undefined) {
         if (!validPrice(maxPrice)) {
-          return res.status(400).json({ error: "maxPrice nuk është valid!" });
+          return res.status(400).json({ error: "maxPrice is invalid!" });
         }
         where.price.lte = String(maxPrice);
       }
@@ -95,7 +95,7 @@ router.get("/", async (req, res) => {
 
     if (startDate !== undefined) {
       if (!validDate(startDate)) {
-        return res.status(400).json({ error: "startDate nuk është valide!" });
+        return res.status(400).json({ error: "startDate is invalid!" });
       }
       where.startDate = { gte: new Date(startDate) };
     }
@@ -117,7 +117,7 @@ router.get("/", async (req, res) => {
 
     res.json(packages);
   } catch (error) {
-    handleError(res, error, "Gabim gjate marrjes se paketave!");
+    handleError(res, error, "Error retrieving packages!");
   }
 });
 
@@ -125,7 +125,7 @@ router.get("/:id", async (req, res) => {
   try {
     if (!validInteger(req.params.id)) {
       return res.status(400).json({
-        error: "ID nuk eshte valide!"
+        error: "ID is invalid!"
       });
     }
 
@@ -141,13 +141,13 @@ router.get("/:id", async (req, res) => {
 
     if (!packageData) {
       return res.status(404).json({
-        error: "Paketa nuk u gjet!"
+        error: "Package not found!"
       });
     }
 
     res.json(packageData);
   } catch (error) {
-    handleError(res, error, "Gabim gjate marrjes se paketes!");
+    handleError(res, error, "Error retrieving the package!");
   }
 });
 
@@ -167,25 +167,25 @@ router.post("/", verifyToken, isAdmin, async (req, res) => {
 
     if (typeof title !== "string" || !title.trim()) {
       return res.status(400).json({
-        error: "Titulli eshte i detyrueshem!"
+        error: "The title is required!"
       });
     }
 
     if (description != null && typeof description !== "string") {
       return res.status(400).json({
-        error: "Pershkrimi nuk eshte valid!"
+        error: "The description is invalid!"
       });
     }
 
     if (!validPrice(price)) {
       return res.status(400).json({
-        error: "Cmimi nuk eshte valid!"
+        error: "The price is invalid!"
       });
     }
 
     if (!validInteger(destinationId)) {
       return res.status(400).json({
-        error: "Destination ID nuk eshte valide!"
+        error: "Destination ID is invalid!"
       });
     }
 
@@ -195,25 +195,25 @@ router.post("/", verifyToken, isAdmin, async (req, res) => {
       new Date(endDate) <= new Date(startDate)
     ) {
       return res.status(400).json({
-        error: "Datat e udhetimit nuk jane valide!"
+        error: "The travel dates are invalid!"
       });
     }
 
     if (!validInteger(availableSeats, 0)) {
       return res.status(400).json({
-        error: "Numri i vendeve nuk eshte valid!"
+        error: "The number of seats is invalid!"
       });
     }
 
     if (categoryId != null && !validInteger(categoryId)) {
       return res.status(400).json({
-        error: "Category ID nuk eshte valide!"
+        error: "Category ID is invalid!"
       });
     }
 
     if (durationDays != null && !validInteger(durationDays)) {
       return res.status(400).json({
-        error: "Kohezgjatja nuk eshte valide!"
+        error: "The duration is invalid!"
       });
     }
 
@@ -237,7 +237,7 @@ router.post("/", verifyToken, isAdmin, async (req, res) => {
 
     res.status(201).json(newPackage);
   } catch (error) {
-    handleError(res, error, "Gabim gjate krijimit te paketes!");
+    handleError(res, error, "Error creating the package!");
   }
 });
 
@@ -245,7 +245,7 @@ router.put("/:id", verifyToken, isAdmin, async (req, res) => {
   try {
     if (!validInteger(req.params.id)) {
       return res.status(400).json({
-        error: "ID nuk eshte valide!"
+        error: "ID is invalid!"
       });
     }
 
@@ -268,19 +268,19 @@ router.put("/:id", verifyToken, isAdmin, async (req, res) => {
       (typeof title !== "string" || !title.trim())
     ) {
       return res.status(400).json({
-        error: "Titulli nuk eshte valid!"
+        error: "The title is invalid!"
       });
     }
 
     if (description != null && typeof description !== "string") {
       return res.status(400).json({
-        error: "Pershkrimi nuk eshte valid!"
+        error: "The description is invalid!"
       });
     }
 
     if (price !== undefined && !validPrice(price)) {
       return res.status(400).json({
-        error: "Cmimi nuk eshte valid!"
+        error: "The price is invalid!"
       });
     }
 
@@ -289,13 +289,13 @@ router.put("/:id", verifyToken, isAdmin, async (req, res) => {
       !validInteger(availableSeats, 0)
     ) {
       return res.status(400).json({
-        error: "Numri i vendeve nuk eshte valid!"
+        error: "The number of seats is invalid!"
       });
     }
 
     if (durationDays != null && !validInteger(durationDays)) {
       return res.status(400).json({
-        error: "Kohezgjatja nuk eshte valide!"
+        error: "The duration is invalid!"
       });
     }
 
@@ -304,13 +304,13 @@ router.put("/:id", verifyToken, isAdmin, async (req, res) => {
       !validInteger(destinationId)
     ) {
       return res.status(400).json({
-        error: "Destination ID nuk eshte valide!"
+        error: "Destination ID is invalid!"
       });
     }
 
     if (categoryId != null && !validInteger(categoryId)) {
       return res.status(400).json({
-        error: "Category ID nuk eshte valide!"
+        error: "Category ID is invalid!"
       });
     }
 
@@ -319,7 +319,7 @@ router.put("/:id", verifyToken, isAdmin, async (req, res) => {
       (endDate !== undefined && !validDate(endDate))
     ) {
       return res.status(400).json({
-        error: "Datat nuk jane valide!"
+        error: "The dates are invalid!"
       });
     }
 
@@ -331,7 +331,7 @@ router.put("/:id", verifyToken, isAdmin, async (req, res) => {
       if (!existingPackage) {
         return {
           status: 404,
-          error: "Paketa nuk u gjet!"
+          error: "Package not found!"
         };
       }
 
@@ -346,7 +346,7 @@ router.put("/:id", verifyToken, isAdmin, async (req, res) => {
       if (newEndDate <= newStartDate) {
         return {
           status: 400,
-          error: "Data e perfundimit duhet te jete pas dates se fillimit!"
+          error: "The end date must be after the start date!"
         };
       }
 
@@ -366,7 +366,7 @@ router.put("/:id", verifyToken, isAdmin, async (req, res) => {
         if (activeBookings > 0) {
           return {
             status: 409,
-            error: "Vendet nuk mund te ndryshohen kur ka rezervime aktive!"
+            error: "Seats cannot be changed while active bookings exist!"
           };
         }
       }
@@ -418,11 +418,11 @@ router.put("/:id", verifyToken, isAdmin, async (req, res) => {
     }
 
     res.json({
-      message: "Paketa u perditesua me sukses!",
+      message: "The package was updated successfully!",
       data: result.data
     });
   } catch (error) {
-    handleError(res, error, "Gabim gjate perditesimit te paketes!");
+    handleError(res, error, "Error updating the package!");
   }
 });
 
@@ -430,7 +430,7 @@ router.delete("/:id", verifyToken, isAdmin, async (req, res) => {
   try {
     if (!validInteger(req.params.id)) {
       return res.status(400).json({
-        error: "ID nuk eshte valide!"
+        error: "ID is invalid!"
       });
     }
 
@@ -458,15 +458,15 @@ router.delete("/:id", verifyToken, isAdmin, async (req, res) => {
 
     if (!deleted) {
       return res.status(409).json({
-        error: "Paketa nuk mund te fshihet sepse ka rezervime!"
+        error: "The package cannot be deleted because it has bookings!"
       });
     }
 
     res.json({
-      message: "Paketa u fshi me sukses!"
+      message: "The package was deleted successfully!"
     });
   } catch (error) {
-    handleError(res, error, "Gabim gjate fshirjes se paketes!", 409);
+    handleError(res, error, "Error deleting the package!", 409);
   }
 });
 

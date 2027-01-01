@@ -12,7 +12,7 @@ router.get("/", async (req, res) => {
     res.json(destinations);
   } catch (error) {
     res.status(500).json({
-      error: "Gabim gjatë marrjes së destinacioneve!"
+      error: "Error retrieving destinations!"
     });
   }
 });
@@ -26,7 +26,7 @@ router.post("/", verifyToken, isAdmin, async (req, res) => {
       typeof country !== "string" || !country.trim()
     ) {
       return res.status(400).json({
-        error: "Emri dhe shteti janë të detyrueshëm!"
+        error: "Name and country are required!"
       });
     }
 
@@ -35,7 +35,7 @@ router.post("/", verifyToken, isAdmin, async (req, res) => {
       (imageUrl != null && typeof imageUrl !== "string")
     ) {
       return res.status(400).json({
-        error: "Të dhënat e destinacionit nuk janë valide!"
+        error: "The destination details are invalid!"
       });
     }
 
@@ -51,7 +51,7 @@ router.post("/", verifyToken, isAdmin, async (req, res) => {
     res.status(201).json(newDestination);
   } catch (error) {
     res.status(500).json({
-      error: "Gabim gjatë krijimit të destinacionit!"
+      error: "Error creating the destination!"
     });
   }
 });
@@ -68,7 +68,7 @@ router.put("/:id", verifyToken, isAdmin, async (req, res) => {
       id > 2147483647
     ) {
       return res.status(400).json({
-        error: "ID nuk është valide!"
+        error: "ID is invalid!"
       });
     }
 
@@ -79,7 +79,7 @@ router.put("/:id", verifyToken, isAdmin, async (req, res) => {
         (typeof country !== "string" || !country.trim()))
     ) {
       return res.status(400).json({
-        error: "Emri ose shteti nuk është valid!"
+        error: "Name or country is invalid!"
       });
     }
 
@@ -88,7 +88,7 @@ router.put("/:id", verifyToken, isAdmin, async (req, res) => {
       (imageUrl != null && typeof imageUrl !== "string")
     ) {
       return res.status(400).json({
-        error: "Të dhënat nuk janë valide!"
+        error: "The details are invalid!"
       });
     }
 
@@ -103,18 +103,18 @@ router.put("/:id", verifyToken, isAdmin, async (req, res) => {
     });
 
     res.json({
-      message: "Destinacioni u përditësua me sukses!",
+      message: "The destination was updated successfully!",
       data: updatedDestination
     });
   } catch (error) {
     if (error.code === "P2025") {
       return res.status(404).json({
-        error: "Destinacioni nuk u gjet!"
+        error: "Destination not found!"
       });
     }
 
     res.status(500).json({
-      error: "Gabim gjatë përditësimit të destinacionit!"
+      error: "Error updating the destination!"
     });
   }
 });
@@ -130,7 +130,7 @@ router.delete("/:id", verifyToken, isAdmin, async (req, res) => {
       id > 2147483647
     ) {
       return res.status(400).json({
-        error: "ID nuk është valide!"
+        error: "ID is invalid!"
       });
     }
 
@@ -156,34 +156,34 @@ router.delete("/:id", verifyToken, isAdmin, async (req, res) => {
 
     if (!deleted) {
       return res.status(409).json({
-        error: "Destinacioni nuk mund të fshihet sepse ka paketa të lidhura!"
+        error: "The destination cannot be deleted because it has related packages!"
       });
     }
 
     res.json({
-      message: "Destinacioni u fshi me sukses!"
+      message: "The destination was deleted successfully!"
     });
   } catch (error) {
     if (error.code === "P2025") {
       return res.status(404).json({
-        error: "Destinacioni nuk u gjet!"
+        error: "Destination not found!"
       });
     }
 
     if (error.code === "P2003") {
       return res.status(409).json({
-        error: "Destinacioni ka të dhëna të lidhura!"
+        error: "The destination has related records!"
       });
     }
 
     if (error.code === "P2034") {
       return res.status(409).json({
-        error: "Konflikt gjatë fshirjes. Provojeni përsëri!"
+        error: "A deletion conflict occurred. Please try again!"
       });
     }
 
     res.status(500).json({
-      error: "Gabim gjatë fshirjes së destinacionit!"
+      error: "Error deleting the destination!"
     });
   }
 });

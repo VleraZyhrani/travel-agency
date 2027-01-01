@@ -22,7 +22,7 @@ router.get("/", verifyToken, async (req, res) => {
     res.json(payments);
   } catch (error) {
     res.status(500).json({
-      message: "Gabim gjatë marrjes së pagesave!"
+      message: "Error retrieving payments!"
     });
   }
 });
@@ -31,7 +31,7 @@ router.get("/:id", verifyToken, async (req, res) => {
   try {
     if (!validId(req.params.id)) {
       return res.status(400).json({
-        message: "ID nuk është valide!"
+        message: "ID is invalid!"
       });
     }
 
@@ -44,7 +44,7 @@ router.get("/:id", verifyToken, async (req, res) => {
 
     if (!payment) {
       return res.status(404).json({
-        message: "Pagesa nuk u gjet!"
+        message: "Payment not found!"
       });
     }
 
@@ -53,14 +53,14 @@ router.get("/:id", verifyToken, async (req, res) => {
       req.user.role !== "ADMIN"
     ) {
       return res.status(403).json({
-        message: "Nuk keni autorizim për këtë pagesë!"
+        message: "You are not authorized for this payment!"
       });
     }
 
     res.json(payment);
   } catch (error) {
     res.status(500).json({
-      message: "Gabim gjatë marrjes së pagesës!"
+      message: "Error retrieving the payment!"
     });
   }
 });
@@ -71,7 +71,7 @@ router.post("/", verifyToken, async (req, res) => {
 
     if (!validId(bookingId)) {
       return res.status(400).json({
-        message: "Booking ID nuk është valide!"
+        message: "Booking ID is invalid!"
       });
     }
 
@@ -83,7 +83,7 @@ router.post("/", verifyToken, async (req, res) => {
       method.length > 100
     ) {
       return res.status(400).json({
-        message: "Metoda e pagesës nuk është valide!"
+        message: "The payment method is invalid!"
       });
     }
 
@@ -95,7 +95,7 @@ router.post("/", verifyToken, async (req, res) => {
       if (!booking) {
         return {
           status: 404,
-          message: "Rezervimi nuk u gjet!"
+          message: "Booking not found!"
         };
       }
 
@@ -105,21 +105,21 @@ router.post("/", verifyToken, async (req, res) => {
       ) {
         return {
           status: 403,
-          message: "Nuk keni autorizim për këtë rezervim!"
+          message: "You are not authorized for this booking!"
         };
       }
 
       if (!["PENDING", "CONFIRMED"].includes(booking.status)) {
         return {
           status: 409,
-          message: "Rezervimi nuk mund të paguhet!"
+          message: "The booking cannot be paid!"
         };
       }
 
       if (booking.totalPrice.lte(0)) {
         return {
           status: 400,
-          message: "Shuma e pagesës duhet të jetë pozitive!"
+          message: "The payment amount must be positive!"
         };
       }
 
@@ -135,7 +135,7 @@ router.post("/", verifyToken, async (req, res) => {
       if (existingPayment) {
         return {
           status: 409,
-          message: "Ekziston tashmë një pagesë aktive!"
+          message: "An active payment already exists!"
         };
       }
 
@@ -163,12 +163,12 @@ router.post("/", verifyToken, async (req, res) => {
   } catch (error) {
     if (error.code === "P2034") {
       return res.status(409).json({
-        message: "Provo përsëri krijimin e pagesës!"
+        message: "Please try creating the payment again!"
       });
     }
 
     res.status(500).json({
-      message: "Gabim gjatë krijimit të pagesës!"
+      message: "Error creating the payment!"
     });
   }
 });
@@ -179,7 +179,7 @@ router.put("/:id", verifyToken, isAdmin, async (req, res) => {
 
     if (!validId(req.params.id)) {
       return res.status(400).json({
-        message: "ID nuk është valide!"
+        message: "ID is invalid!"
       });
     }
 
@@ -187,7 +187,7 @@ router.put("/:id", verifyToken, isAdmin, async (req, res) => {
 
     if (!["PAID", "FAILED", "CANCELLED"].includes(status)) {
       return res.status(400).json({
-        message: "Statusi i pagesës nuk është valid!"
+        message: "The payment status is invalid!"
       });
     }
 
@@ -200,7 +200,7 @@ router.put("/:id", verifyToken, isAdmin, async (req, res) => {
       if (!payment) {
         return {
           status: 404,
-          message: "Pagesa nuk u gjet!"
+          message: "Payment not found!"
         };
       }
 
@@ -210,7 +210,7 @@ router.put("/:id", verifyToken, isAdmin, async (req, res) => {
       ) {
         return {
           status: 409,
-          message: "Pagesa nuk mund të konfirmohet për këtë rezervim!"
+          message: "The payment cannot be confirmed for this booking!"
         };
       }
 
@@ -225,7 +225,7 @@ router.put("/:id", verifyToken, isAdmin, async (req, res) => {
       if (updated.count === 0) {
         return {
           status: 409,
-          message: "Vetëm pagesat në pritje mund të ndryshohen!"
+          message: "Only pending payments can be changed!"
         };
       }
 
@@ -255,18 +255,18 @@ router.put("/:id", verifyToken, isAdmin, async (req, res) => {
     }
 
     res.json({
-      message: "Pagesa u përditësua me sukses!",
+      message: "The payment was updated successfully!",
       data: result.payment
     });
   } catch (error) {
     if (error.code === "P2034") {
       return res.status(409).json({
-        message: "Konflikt gjatë përditësimit. Provojeni përsëri!"
+        message: "An update conflict occurred. Please try again!"
       });
     }
 
     res.status(500).json({
-      message: "Gabim gjatë përditësimit të pagesës!"
+      message: "Error updating the payment!"
     });
   }
 });
@@ -275,7 +275,7 @@ router.delete("/:id", verifyToken, isAdmin, async (req, res) => {
   try {
     if (!validId(req.params.id)) {
       return res.status(400).json({
-        message: "ID nuk është valide!"
+        message: "ID is invalid!"
       });
     }
 
@@ -287,7 +287,7 @@ router.delete("/:id", verifyToken, isAdmin, async (req, res) => {
 
     if (!payment) {
       return res.status(404).json({
-        message: "Pagesa nuk u gjet!"
+        message: "Payment not found!"
       });
     }
 
@@ -302,16 +302,16 @@ router.delete("/:id", verifyToken, isAdmin, async (req, res) => {
 
     if (result.count === 0) {
       return res.status(409).json({
-        message: "Pagesa e përfunduar nuk mund të fshihet!"
+        message: "A completed payment cannot be deleted!"
       });
     }
 
     res.json({
-      message: "Pagesa u fshi me sukses!"
+      message: "The payment was deleted successfully!"
     });
   } catch (error) {
     res.status(500).json({
-      message: "Gabim gjatë fshirjes së pagesës!"
+      message: "Error deleting the payment!"
     });
   }
 });

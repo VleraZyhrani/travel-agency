@@ -25,7 +25,7 @@ function Login() {
     } catch (err) {
       setError(
         err.response?.data?.message ||
-        "Kyçja dështoi. Provoni përsëri!"
+        "Login failed. Please try again."
       );
     } finally {
       setLoading(false);
@@ -35,7 +35,7 @@ function Login() {
   if (user) {
   return (
     <Navigate
-      to={user.role === "ADMIN" ? "/admin" : "/llogaria"}
+      to={user.role === "ADMIN" ? "/admin" : "/account"}
       replace
     />
   );
@@ -44,9 +44,9 @@ function Login() {
   return (
     <section className="auth-page">
       <div className="auth-card">
-        <h1>Kyçuni në llogari</h1>
+        <h1>Sign in to your account</h1>
 
-        <p>Mirë se vini përsëri!</p>
+        <p>Welcome back!</p>
 
         {successMessage && (
           <p className="success" role="status">
@@ -66,7 +66,7 @@ function Login() {
           <input
             id="login-email"
             type="email"
-            placeholder="Shkruani email-in"
+            placeholder="Enter your email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             autoComplete="email"
@@ -74,14 +74,14 @@ function Login() {
           />
 
           <label htmlFor="login-password">
-            Fjalëkalimi
+            Password
           </label>
 
           <div className="password-field">
             <input
               id="login-password"
               type={showPassword ? "text" : "password"}
-              placeholder="Shkruani fjalëkalimin"
+              placeholder="Enter your password"
               value={password}
               onChange={(event) =>
                 setPassword(event.target.value)
@@ -95,8 +95,8 @@ function Login() {
               className="password-toggle"
               aria-label={
                 showPassword
-                  ? "Fshih fjalëkalimin"
-                  : "Shfaq fjalëkalimin"
+                  ? "Hide password"
+                  : "Show password"
               }
               onClick={() => setShowPassword(!showPassword)}
             >
@@ -113,13 +113,13 @@ function Login() {
             className="button"
             disabled={loading}
           >
-            {loading ? "Duke u kyçur..." : "Kyçu"}
+            {loading ? "Signing in..." : "Login"}
           </button>
         </form>
 
         <p className="auth-footer">
-          Nuk keni llogari?{" "}
-          <Link to="/register">Regjistrohuni</Link>
+          Don't have an account?{" "}
+          <Link to="/register">Register</Link>
         </p>
       </div>
     </section>

@@ -63,7 +63,7 @@ function AdminDashboard() {
     setDestinations(destList);
 
     if ([pkgRes, bookRes, payRes, userRes, destRes].some((result) => result.status === "rejected")) {
-      setError("Gabim gjatë ngarkimit të të dhënave!");
+      setError("Could not load dashboard data.");
     } else {
       setError("");
     }
@@ -85,7 +85,7 @@ function AdminDashboard() {
           setError(
             err.response?.data?.message ||
               err.response?.data?.error ||
-              "Gabim gjatë ngarkimit të të dhënave!"
+              "Could not load dashboard data."
           );
         }
       })
@@ -105,13 +105,13 @@ function AdminDashboard() {
 
     try {
       await api.put(`/bookings/${bookingId}`, { status });
-      setFeedback(`Rezervimi #${bookingId} u kalua në ${status}.`);
+      setFeedback(`Booking #${bookingId} was changed to ${status}.`);
       await loadAll();
     } catch (err) {
       setError(
         err.response?.data?.message ||
           err.response?.data?.error ||
-          "Gabim gjatë përditësimit të statusit!"
+          "Could not update the booking status."
       );
     } finally {
       setBusyId(null);
@@ -146,7 +146,7 @@ function AdminDashboard() {
       setError(
         err.response?.data?.message ||
           err.response?.data?.error ||
-          "Gabim gjatë krijimit të paketës!"
+          "Could not create the package."
       );
     } finally {
       setBusyId(null);
@@ -160,13 +160,13 @@ function AdminDashboard() {
 
     try {
       await api.delete(`/packages/${packageId}`);
-      setFeedback(`Paketa #${packageId} u fshi.`);
+      setFeedback(`Package #${packageId} was deleted.`);
       await loadAll();
     } catch (err) {
       setError(
         err.response?.data?.message ||
           err.response?.data?.error ||
-          "Gabim gjatë fshirjes së paketës!"
+          "Could not delete the package."
       );
     } finally {
       setBusyId(null);
@@ -181,13 +181,13 @@ function AdminDashboard() {
     { title: "Paketa", value: packages.length, Icon: Package },
     { title: "Rezervime", value: bookings.length, Icon: CalendarDays },
     { title: "Pagesa", value: payments.length, Icon: CreditCard },
-    { title: "Përdorues", value: users.length, Icon: Users }
+    { title: "Users", value: users.length, Icon: Users }
   ];
 
   return (
     <section className="container">
-      <h1>Paneli i Administrimit</h1>
-      <p>Mirë se vini, {user?.fullName || "Admin"}.</p>
+      <h1>Admin Panel</h1>
+      <p>Welcome, {user?.fullName || "Admin"}.</p>
 
       <div className="hero-actions" style={{ justifyContent: "flex-start", marginBottom: "24px" }}>
         <button
@@ -195,25 +195,25 @@ function AdminDashboard() {
           className={`button ${activeTab === "stats" ? "" : "secondary"}`}
           onClick={() => setActiveTab("stats")}
         >
-          Statistika
+          Statistics
         </button>
         <button
           type="button"
           className={`button ${activeTab === "bookings" ? "" : "secondary"}`}
           onClick={() => setActiveTab("bookings")}
         >
-          Rezervimet ({bookings.length})
+          Bookings ({bookings.length})
         </button>
         <button
           type="button"
           className={`button ${activeTab === "packages" ? "" : "secondary"}`}
           onClick={() => setActiveTab("packages")}
         >
-          Paketat ({packages.length})
+          Packages ({packages.length})
         </button>
       </div>
 
-      {loading && <p>Duke u ngarkuar...</p>}
+      {loading && <p>Loading...</p>}
       {error && <p className="error" role="alert">{error}</p>}
       {feedback && <p className="success" role="status">{feedback}</p>}
 
@@ -230,9 +230,9 @@ function AdminDashboard() {
           </div>
 
           <div className="details-box" style={{ marginTop: "24px" }}>
-            <h3>Përmbledhje financiare</h3>
+            <h3>Financial Summary</h3>
             <p>
-              <strong>Të ardhura të konfirmuara nga pagesat:</strong>{" "}
+              <strong>Confirmed revenue from payments:</strong>{" "}
               {totalRevenue.toFixed(2)} €
             </p>
           </div>
@@ -242,7 +242,7 @@ function AdminDashboard() {
       {!loading && activeTab === "bookings" && (
         <div className="cards-grid">
           {bookings.length === 0 ? (
-            <p>Nuk ka rezervime.</p>
+            <p>No bookings.</p>
           ) : (
             bookings.map((booking) => {
               const isCancelled = booking.status === "CANCELLED";
@@ -251,12 +251,12 @@ function AdminDashboard() {
 
               return (
                 <article className="details-box" key={booking.id}>
-                  <h3>{booking.package?.title || `Rezervimi #${booking.id}`}</h3>
-                  <p><strong>Klienti:</strong> {booking.user?.fullName || booking.userId}</p>
-                  <p><strong>Statusi:</strong> {booking.status}</p>
-                  <p><strong>Vende:</strong> {booking.numberOfSeats ?? booking.seats ?? 1}</p>
+                  <h3>{booking.package?.title || `Booking #${booking.id}`}</h3>
+                  <p><strong>Customer:</strong> {booking.user?.fullName || booking.userId}</p>
+                  <p><strong>Status:</strong> {booking.status}</p>
+                  <p><strong>Seats:</strong> {booking.numberOfSeats ?? booking.seats ?? 1}</p>
                   {booking.totalPrice !== undefined && (
-                    <p><strong>Totali:</strong> {Number(booking.totalPrice).toFixed(2)} €</p>
+                    <p><strong>Total:</strong> {Number(booking.totalPrice).toFixed(2)} €</p>
                   )}
 
                   <div className="hero-actions" style={{ justifyContent: "flex-start", marginTop: "12px" }}>
@@ -266,7 +266,7 @@ function AdminDashboard() {
                       disabled={isBusy || isConfirmed || isCancelled}
                       onClick={() => handleBookingStatus(booking.id, "CONFIRMED")}
                     >
-                      <CheckCircle size={16} /> Konfirmo
+                      <CheckCircle size={16} /> Confirm
                     </button>
                     <button
                       type="button"
@@ -274,7 +274,7 @@ function AdminDashboard() {
                       disabled={isBusy || isCancelled}
                       onClick={() => handleBookingStatus(booking.id, "CANCELLED")}
                     >
-                      <XCircle size={16} /> Anulo
+                      <XCircle size={16} /> Cancel
                     </button>
                   </div>
                 </article>
@@ -287,9 +287,9 @@ function AdminDashboard() {
       {!loading && activeTab === "packages" && (
         <>
           <form className="details-box auth-form" onSubmit={handleCreatePackage} style={{ marginBottom: "24px" }}>
-            <h3>Shto paketë të re</h3>
+            <h3>Add a new package</h3>
             <label>
-              Titulli
+              Title
               <input
                 type="text"
                 value={newPkg.title}
@@ -298,7 +298,7 @@ function AdminDashboard() {
               />
             </label>
             <label>
-              Përshkrimi
+              Description
               <input
                 type="text"
                 value={newPkg.description}
@@ -307,7 +307,7 @@ function AdminDashboard() {
               />
             </label>
             <label>
-              Çmimi (€)
+              Price (€)
               <input
                 type="number"
                 min="1"
@@ -318,7 +318,7 @@ function AdminDashboard() {
               />
             </label>
             <label>
-              Vende të lira
+              Available seats
               <input
                 type="number"
                 min="1"
@@ -329,7 +329,7 @@ function AdminDashboard() {
             </label>
             {destinations.length > 0 && (
               <label>
-                Destinacioni
+                Destination
                 <select
                   value={newPkg.destinationId}
                   onChange={(e) => setNewPkg({ ...newPkg, destinationId: e.target.value })}
@@ -343,7 +343,7 @@ function AdminDashboard() {
               </label>
             )}
             <button type="submit" className="button" disabled={busyId === "create-pkg"}>
-              {busyId === "create-pkg" ? "Duke ruajtur..." : "Shto paketën"}
+              {busyId === "create-pkg" ? "Saving..." : "Add package"}
             </button>
           </form>
 
@@ -351,15 +351,15 @@ function AdminDashboard() {
             {packages.map((pkg) => (
               <article className="details-box" key={pkg.id}>
                 <h3>{pkg.title}</h3>
-                <p><strong>Çmimi:</strong> {Number(pkg.price).toFixed(2)} €</p>
-                <p><strong>Vende të lira:</strong> {pkg.availableSeats}</p>
+                <p><strong>Price:</strong> {Number(pkg.price).toFixed(2)} €</p>
+                <p><strong>Available seats:</strong> {pkg.availableSeats}</p>
                 <button
                   type="button"
                   className="button secondary"
                   disabled={busyId === pkg.id}
                   onClick={() => handleDeletePackage(pkg.id)}
                 >
-                  <Trash2 size={16} /> Fshij
+                  <Trash2 size={16} /> Delete
                 </button>
               </article>
             ))}

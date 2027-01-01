@@ -37,7 +37,7 @@ function ClientDashboard() {
           setError(
             err.response?.data?.message ||
               err.response?.data?.error ||
-              "Gabim gjatë marrjes së rezervimeve!"
+              "Could not load bookings."
           );
         }
       })
@@ -62,13 +62,13 @@ function ClientDashboard() {
         method: "CARD"
       });
 
-      setActionSuccess(`Pagesa për rezervimin #${booking.id} u krye!`);
+      setActionSuccess(`Payment for booking #${booking.id} was completed.`);
       await loadBookings();
     } catch (err) {
       setActionError(
         err.response?.data?.message ||
           err.response?.data?.error ||
-          "Gabim gjatë regjistrimit të pagesës!"
+          "Could not process the payment."
       );
     } finally {
       setBusyId(null);
@@ -83,13 +83,13 @@ function ClientDashboard() {
     try {
       await api.put(`/bookings/${booking.id}`, { status: "CANCELLED" });
 
-      setActionSuccess(`Rezervimi #${booking.id} u anulua.`);
+      setActionSuccess(`Booking #${booking.id} was cancelled.`);
       await loadBookings();
     } catch (err) {
       setActionError(
         err.response?.data?.message ||
           err.response?.data?.error ||
-          "Gabim gjatë anulimit të rezervimit!"
+          "Could not cancel the booking."
       );
     } finally {
       setBusyId(null);
@@ -98,22 +98,22 @@ function ClientDashboard() {
 
   const statistics = [
     {
-      title: "Rezervimet gjithsej",
+      title: "Total bookings",
       value: bookings.length,
       Icon: CalendarDays
     },
     {
-      title: "Në pritje",
+      title: "Pending",
       value: bookings.filter((item) => item.status === "PENDING").length,
       Icon: Clock
     },
     {
-      title: "Të konfirmuara",
+      title: "Confirmed",
       value: bookings.filter((item) => item.status === "CONFIRMED").length,
       Icon: CheckCircle
     },
     {
-      title: "Të anuluara",
+      title: "Cancelled",
       value: bookings.filter((item) => item.status === "CANCELLED").length,
       Icon: XCircle
     }
@@ -121,11 +121,11 @@ function ClientDashboard() {
 
   return (
     <section className="container">
-      <h1>Mirë se vini, {user.fullName}!</h1>
+      <h1>Welcome, {user.fullName}!</h1>
 
-      <p>Paneli personal i klientit.</p>
+      <p>Your personal travel dashboard.</p>
 
-      {loading && <p>Duke u ngarkuar...</p>}
+      {loading && <p>Loading...</p>}
 
       {error && (
         <p className="error" role="alert">
@@ -157,10 +157,10 @@ function ClientDashboard() {
             ))}
           </div>
 
-          <h2 style={{ marginTop: "40px" }}>Rezervimet e mia</h2>
+          <h2 style={{ marginTop: "40px" }}>My Bookings</h2>
 
           {bookings.length === 0 ? (
-            <p>Nuk keni ende asnjë rezervim.</p>
+            <p>You do not have any bookings yet.</p>
           ) : (
             <div className="cards-grid" style={{ marginBottom: "24px" }}>
               {bookings.map((booking) => (
@@ -169,23 +169,23 @@ function ClientDashboard() {
                     {booking.package?.title || `Rezervimi #${booking.id}`}
                   </h3>
                   <p>
-                    <strong>Statusi:</strong> {booking.status}
+                    <strong>Status:</strong> {booking.status}
                   </p>
                   <p>
-                    <strong>Vende:</strong>{" "}
+                    <strong>Seats:</strong>{" "}
                     {booking.numberOfSeats ?? booking.seats ?? 1}
                   </p>
                   {booking.totalPrice !== undefined && (
                     <p>
-                      <strong>Totali:</strong>{" "}
+                      <strong>Total:</strong>{" "}
                       {Number(booking.totalPrice).toFixed(2)} €
                     </p>
                   )}
                   <p>
-                    <strong>Data:</strong>{" "}
+                    <strong>Date:</strong>{" "}
                     {booking.bookingDate
                       ? new Date(booking.bookingDate).toLocaleDateString(
-                          "sq-AL"
+                          "en-US"
                         )
                       : "—"}
                   </p>
@@ -198,7 +198,7 @@ function ClientDashboard() {
                         disabled={busyId === booking.id}
                         onClick={() => handlePay(booking)}
                       >
-                        {busyId === booking.id ? "Duke u procesuar..." : "Paguaj"}
+                        {busyId === booking.id ? "Processing..." : "Pay"}
                       </button>
 
                       <button
@@ -207,7 +207,7 @@ function ClientDashboard() {
                         disabled={busyId === booking.id}
                         onClick={() => handleCancel(booking)}
                       >
-                        Anulo
+                        Cancel
                       </button>
                     </div>
                   )}
@@ -218,8 +218,8 @@ function ClientDashboard() {
         </>
       )}
 
-      <Link to="/paketat" className="button">
-        Eksploro paketat turistike
+      <Link to="/packages" className="button">
+        Explore travel packages
       </Link>
     </section>
   );

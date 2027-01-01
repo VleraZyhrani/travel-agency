@@ -1,6 +1,11 @@
 import { useEffect, useState } from "react";
 import api from "../api/axios";
 
+function handleImageError(event) {
+  event.currentTarget.onerror = null;
+  event.currentTarget.src = "/images/placeholder-travel.svg";
+}
+
 function CatalogPage({ type }) {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -26,7 +31,7 @@ function CatalogPage({ type }) {
 
         setError(
           err.response?.data?.error ||
-          "Nuk u arrit lidhja me serverin."
+          "Could not connect to the server."
         );
       } finally {
         if (!controller.signal.aborted) {
@@ -43,15 +48,15 @@ function CatalogPage({ type }) {
   return (
     <section className="container">
       <h1>
-        {isPackage ? "Paketat turistike" : "Destinacionet"}
+        {isPackage ? "Travel Packages" : "Destinations"}
       </h1>
 
-      {loading && <p>Duke u ngarkuar...</p>}
+      {loading && <p>Loading...</p>}
 
       {error && <p className="error" role="alert">{error}</p>}
 
       {!loading && !error && items.length === 0 && (
-        <p>Nuk ka të dhëna për momentin.</p>
+        <p>No data is available at the moment.</p>
       )}
 
       {!loading && !error && (
@@ -68,6 +73,7 @@ function CatalogPage({ type }) {
                     src={imageUrl}
                     alt={isPackage ? item.title : item.name}
                     loading="lazy"
+                    onError={handleImageError}
                   />
                 )}
 
@@ -80,16 +86,16 @@ function CatalogPage({ type }) {
 
                   {isPackage ? (
                     <>
-                      <p>Destinacioni: {item.destination?.name}</p>
+                      <p>Destination: {item.destination?.name}</p>
 
                       <p>
-                        Çmimi: {Number(item.price).toFixed(2)}
+                        Price: {Number(item.price).toFixed(2)}
                       </p>
 
-                      <p>Vende të lira: {item.availableSeats}</p>
+                      <p>Available seats: {item.availableSeats}</p>
                     </>
                   ) : (
-                    <p>Shteti: {item.country}</p>
+                    <p>Country: {item.country}</p>
                   )}
                 </div>
               </article>

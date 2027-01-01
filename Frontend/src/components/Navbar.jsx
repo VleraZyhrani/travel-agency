@@ -19,26 +19,26 @@ function Navbar() {
 
       <nav className="nav-links">
         <NavLink to="/" end>
-          Ballina
+          Home
         </NavLink>
 
-        <NavLink to="/destinacionet">
-          Destinacionet
+        <NavLink to="/destinations">
+          Destinations
         </NavLink>
 
-        <NavLink to="/paketat">
-          Paketat
+        <NavLink to="/packages">
+          Packages
         </NavLink>
 
         {user?.role === "ADMIN" && (
           <NavLink to="/admin">
-            Paneli Admin
+            Admin Panel
           </NavLink>
         )}
 
         {user?.role === "CLIENT" && (
-          <NavLink to="/llogaria">
-            Llogaria ime
+          <NavLink to="/account">
+            My Account
           </NavLink>
         )}
       </nav>
@@ -47,9 +47,9 @@ function Navbar() {
         {user ? (
           <>
             <NavLink
-              to="/profili"
+              to="/profile"
               className="nav-user"
-              title="Profili im"
+              title="My Profile"
             >
               <UserRound size={20} />
               {user.fullName}
@@ -61,7 +61,7 @@ function Navbar() {
               onClick={handleLogout}
             >
               <LogOut size={18} />
-              Dil
+              Logout
             </button>
           </>
         ) : (
@@ -70,14 +70,14 @@ function Navbar() {
               to="/login"
               className="button secondary"
             >
-              Kyçu
+              Login
             </NavLink>
 
             <NavLink
               to="/register"
               className="button"
             >
-              Regjistrohu
+              Register
             </NavLink>
           </>
         )}

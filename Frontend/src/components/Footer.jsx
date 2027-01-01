@@ -3,7 +3,7 @@ function Footer() {
     <footer className="footer">
       <p>
         © {new Date().getFullYear()} Travel Agency.
-        Të gjitha të drejtat e rezervuara.
+        All rights reserved.
       </p>
     </footer>
   );

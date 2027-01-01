@@ -4,21 +4,21 @@ import { ArrowRight } from "lucide-react";
 function Home() {
   return (
     <section className="hero">
-      <h1>Zbulo destinacionin tënd të radhës</h1>
+      <h1>Discover your next destination</h1>
 
       <p>
-        Eksploro destinacione të ndryshme dhe gjej
-        paketën e përshtatshme për udhëtimin tënd.
+        Explore inspiring destinations and find the perfect
+        package for your next trip.
       </p>
 
       <div className="hero-actions">
-        <Link to="/paketat" className="button">
-          Shiko paketat
+        <Link to="/packages" className="button">
+          View Packages
           <ArrowRight size={18} />
         </Link>
 
-        <Link to="/destinacionet" className="button secondary">
-          Destinacionet
+        <Link to="/destinations" className="button secondary">
+          Destinations
         </Link>
       </div>
     </section>

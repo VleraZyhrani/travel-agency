@@ -46,7 +46,7 @@ async function runTransaction(action) {
 
   throw new BookingError(
     409,
-    "Konflikt gjatë rezervimit. Provojeni përsëri!"
+    "A booking conflict occurred. Please try again!"
   );
 }
 
@@ -68,7 +68,7 @@ async function restoreSeats(tx, booking) {
   if (result.count !== 1) {
     throw new BookingError(
       409,
-      "Vendet e rezervimit nuk mund të rikthehen!"
+      "Booking seats cannot be restored!"
     );
   }
 }
@@ -82,13 +82,13 @@ function handleError(res, error, message) {
 
   if (error.code === "P2025") {
     return res.status(404).json({
-      message: "Rezervimi nuk u gjet!"
+      message: "Booking not found!"
     });
   }
 
   if (error.code === "P2003") {
     return res.status(409).json({
-      message: "Rezervimi ka të dhëna të lidhura!"
+      message: "The booking has related records!"
     });
   }
 
@@ -118,7 +118,7 @@ router.get("/", verifyToken, async (req, res) => {
     handleError(
       res,
       error,
-      "Gabim gjatë marrjes së rezervimeve!"
+      "Error retrieving bookings!"
     );
   }
 });
@@ -135,7 +135,7 @@ router.post("/", verifyToken, async (req, res) => {
 
     if (!parsedPackageId || !people) {
       return res.status(400).json({
-        message: "Të dhënat e rezervimit nuk janë valide!"
+        message: "The booking details are invalid!"
       });
     }
 
@@ -147,21 +147,21 @@ router.post("/", verifyToken, async (req, res) => {
       if (!packageData) {
         throw new BookingError(
           404,
-          "Paketa nuk u gjet!"
+          "Package not found!"
         );
       }
 
       if (packageData.startDate.getTime() <= Date.now()) {
         throw new BookingError(
           409,
-          "Nuk mund të rezervoni një udhëtim që ka filluar ose ka përfunduar!"
+          "You cannot book a trip that has started or ended!"
         );
       }
 
       if (packageData.availableSeats < people) {
         throw new BookingError(
           409,
-          "Nuk ka vende të mjaftueshme!"
+          "Not enough seats are available!"
         );
       }
 
@@ -170,7 +170,7 @@ router.post("/", verifyToken, async (req, res) => {
       if (totalPrice.lt(0) || totalPrice.gt("99999999.99")) {
         throw new BookingError(
           400,
-          "Vlera e rezervimit nuk është valide!"
+          "The booking value is invalid!"
         );
       }
 
@@ -191,7 +191,7 @@ router.post("/", verifyToken, async (req, res) => {
       if (result.count === 0) {
         throw new BookingError(
           409,
-          "Nuk ka vende të mjaftueshme!"
+          "Not enough seats are available!"
         );
       }
 
@@ -211,7 +211,7 @@ router.post("/", verifyToken, async (req, res) => {
     handleError(
       res,
       error,
-      "Gabim gjatë krijimit të rezervimit!"
+      "Error creating the booking!"
     );
   }
 });
@@ -223,7 +223,7 @@ router.put("/:id", verifyToken, async (req, res) => {
 
     if (!id) {
       return res.status(400).json({
-        message: "ID nuk është valide!"
+        message: "ID is invalid!"
       });
     }
 
@@ -235,7 +235,7 @@ router.put("/:id", verifyToken, async (req, res) => {
       if (!booking) {
         throw new BookingError(
           404,
-          "Rezervimi nuk u gjet!"
+          "Booking not found!"
         );
       }
 
@@ -243,14 +243,14 @@ router.put("/:id", verifyToken, async (req, res) => {
         if (booking.userId !== req.user.id) {
           throw new BookingError(
             403,
-            "Nuk keni autorizim për këtë rezervim!"
+            "You are not authorized for this booking!"
           );
         }
 
         if (status !== "CANCELLED") {
           throw new BookingError(
             403,
-            "Klienti mund vetëm ta anulojë rezervimin!"
+            "The customer can only cancel the booking!"
           );
         }
       }
@@ -258,21 +258,21 @@ router.put("/:id", verifyToken, async (req, res) => {
       if (!validStatuses.includes(status)) {
         throw new BookingError(
           400,
-          "Statusi nuk është valid!"
+          "The status is invalid!"
         );
       }
 
       if (booking.status === "CANCELLED") {
         throw new BookingError(
           409,
-          "Rezervimi është anuluar më herët!"
+          "The booking has already been canceled!"
         );
       }
 
       if (!activeStatuses.includes(booking.status)) {
         throw new BookingError(
           409,
-          "Rezervimi nuk mund të përditësohet!"
+          "The booking cannot be updated!"
         );
       }
 
@@ -291,7 +291,7 @@ router.put("/:id", verifyToken, async (req, res) => {
       if (result.count !== 1) {
         throw new BookingError(
           409,
-          "Rezervimi është ndryshuar ndërkohë!"
+          "The booking was modified in the meantime!"
         );
       }
 
@@ -306,15 +306,15 @@ router.put("/:id", verifyToken, async (req, res) => {
 
     res.json({
       message: status === "CANCELLED"
-        ? "Rezervimi u anulua me sukses!"
-        : "Rezervimi u përditësua me sukses!",
+        ? "The booking was canceled successfully!"
+        : "The booking was updated successfully!",
       data: updatedBooking
     });
   } catch (error) {
     handleError(
       res,
       error,
-      "Gabim gjatë përditësimit të rezervimit!"
+      "Error updating the booking!"
     );
   }
 });
@@ -325,7 +325,7 @@ router.delete("/:id", verifyToken, isAdmin, async (req, res) => {
 
     if (!id) {
       return res.status(400).json({
-        message: "ID nuk është valide!"
+        message: "ID is invalid!"
       });
     }
 
@@ -337,7 +337,7 @@ router.delete("/:id", verifyToken, isAdmin, async (req, res) => {
       if (!booking) {
         throw new BookingError(
           404,
-          "Rezervimi nuk u gjet!"
+          "Booking not found!"
         );
       }
 
@@ -351,13 +351,13 @@ router.delete("/:id", verifyToken, isAdmin, async (req, res) => {
     });
 
     res.json({
-      message: "Rezervimi u fshi me sukses!"
+      message: "The booking was deleted successfully!"
     });
   } catch (error) {
     handleError(
       res,
       error,
-      "Gabim gjatë fshirjes së rezervimit!"
+      "Error deleting the booking!"
     );
   }
 });

@@ -7,7 +7,7 @@ export function useAuth() {
 
   if (!context) {
     throw new Error(
-      "useAuth duhet të përdoret brenda AuthProvider!"
+      "useAuth must be used within AuthProvider."
     );
   }
 

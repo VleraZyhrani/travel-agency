@@ -52,7 +52,7 @@ function AuthProvider({ children }) {
       !(tokenExpiry(token) > Date.now())
     ) {
       throw new Error(
-        "Përgjigjja e autentikimit nuk është valide!"
+        "The authentication response is invalid."
       );
     }
 
@@ -76,7 +76,7 @@ function AuthProvider({ children }) {
 
   async function updateProfile(fullName, email) {
     if (!session?.user) {
-      throw new Error("Duhet të kyçeni fillimisht!");
+      throw new Error("Please sign in first.");
     }
 
     const response = await api.put(
@@ -90,7 +90,7 @@ function AuthProvider({ children }) {
     const currentSession = readSession();
 
     if (!currentSession || currentSession.token !== session.token) {
-      throw new Error("Sesioni ka përfunduar!");
+      throw new Error("Your session has expired.");
     }
 
     const updatedSession = {

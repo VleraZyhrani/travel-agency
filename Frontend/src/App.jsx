@@ -28,17 +28,17 @@ function App() {
           <Route index element={<Home />} />
 
           <Route
-            path="/destinacionet"
+            path="/destinations"
             element={<CatalogPage type="destinations" />}
           />
 
           <Route
-            path="/paketat"
+            path="/packages"
             element={<Packages />}
           />
 
           <Route
-            path="/paketat/:id"
+            path="/packages/:id"
             element={<PackageDetails />}
           />
 
@@ -62,7 +62,7 @@ function App() {
             }
           >
             <Route
-              path="/profili"
+              path="/profile"
               element={<Profile />}
             />
           </Route>
@@ -75,7 +75,7 @@ function App() {
             }
           >
             <Route
-              path="/llogaria"
+              path="/account"
               element={<ClientDashboard />}
             />
           </Route>
@@ -97,7 +97,7 @@ function App() {
 
           <Route
             path="*"
-            element={<h1>Faqja nuk u gjet!</h1>}
+            element={<h1>Page not found!</h1>}
           />
 
         </Route>

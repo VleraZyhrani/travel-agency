@@ -2,6 +2,11 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../api/axios";
 
+function handleImageError(event) {
+  event.currentTarget.onerror = null;
+  event.currentTarget.src = "/images/placeholder-travel.svg";
+}
+
 function Packages() {
   const [packages, setPackages] = useState([]);
   const [destinations, setDestinations] = useState([]);
@@ -25,7 +30,7 @@ function Packages() {
       })
       .catch(() => {
         if (!controller.signal.aborted) {
-          setOptionsError("Filtrat nuk u ngarkuan plotësisht.");
+          setOptionsError("Filters could not be loaded completely.");
         }
       });
 
@@ -46,7 +51,7 @@ function Packages() {
         if (!controller.signal.aborted) {
           setError(
             err.response?.data?.error ||
-            "Gabim gjatë marrjes së paketave!"
+            "Could not load packages!"
           );
         }
       })
@@ -76,7 +81,7 @@ function Packages() {
       Number(values.minPrice) > Number(values.maxPrice)
     ) {
       setFilterError(
-        "Çmimi minimal nuk mund të jetë më i madh se maksimal!"
+        "Minimum price cannot be greater than maximum price."
       );
       return;
     }
@@ -96,7 +101,7 @@ function Packages() {
 
   return (
     <section className="container">
-      <h1>Paketat turistike</h1>
+      <h1>Travel Packages</h1>
 
       <form
         className="filters"
@@ -104,18 +109,18 @@ function Packages() {
         onReset={resetFilters}
       >
         <label>
-          Kërko
+          Search
           <input
             type="search"
             name="search"
-            placeholder="Kërko paketën..."
+            placeholder="Search packages..."
           />
         </label>
 
         <label>
-          Destinacioni
+          Destination
           <select name="destinationId">
-            <option value="">Të gjitha destinacionet</option>
+            <option value="">All destinations</option>
 
             {destinations.map((item) => (
               <option key={item.id} value={item.id}>
@@ -126,9 +131,9 @@ function Packages() {
         </label>
 
         <label>
-          Kategoria
+          Category
           <select name="categoryId">
-            <option value="">Të gjitha kategoritë</option>
+            <option value="">All categories</option>
 
             {categories.map((item) => (
               <option key={item.id} value={item.id}>
@@ -139,7 +144,7 @@ function Packages() {
         </label>
 
         <label>
-          Çmimi minimal
+          Minimum price
           <input
             type="number"
             name="minPrice"
@@ -149,7 +154,7 @@ function Packages() {
         </label>
 
         <label>
-          Çmimi maksimal
+          Maximum price
           <input
             type="number"
             name="maxPrice"
@@ -159,16 +164,16 @@ function Packages() {
         </label>
 
         <label>
-          Data e nisjes
+          Departure date
           <input type="date" name="startDate" />
         </label>
 
         <button type="submit" className="button">
-          Filtro paketat
+          Filter packages
         </button>
 
         <button type="reset" className="button secondary">
-          Pastro filtrat
+          Clear filters
         </button>
       </form>
 
@@ -178,16 +183,16 @@ function Packages() {
         <p className="error" role="alert">{filterError}</p>
       )}
 
-      {loading && <p>Duke u ngarkuar...</p>}
+      {loading && <p>Loading...</p>}
 
       {error && <p className="error" role="alert">{error}</p>}
 
       {!loading && !error && (
         <>
-          <p>Paketa të gjetura: {packages.length}</p>
+          <p>Packages found: {packages.length}</p>
 
           {packages.length === 0 && (
-            <p>Nuk u gjet asnjë paketë.</p>
+            <p>No packages found.</p>
           )}
 
           <div className="cards-grid">
@@ -198,6 +203,7 @@ function Packages() {
                     src={item.destination.imageUrl}
                     alt={item.title}
                     loading="lazy"
+                    onError={handleImageError}
                   />
                 )}
 
@@ -207,22 +213,22 @@ function Packages() {
                   <p>{item.description}</p>
 
                   <p>
-                    Destinacioni: {item.destination?.name}
+                    Destination: {item.destination?.name}
                   </p>
 
                   <p>
-                    Çmimi: {Number(item.price).toFixed(2)}
+                    Price: {Number(item.price).toFixed(2)}
                   </p>
 
                   <p>
-                    Vende të lira: {item.availableSeats}
+                    Available seats: {item.availableSeats}
                   </p>
 
                   <Link
-                    to={`/paketat/${item.id}`}
+                    to={`/packages/${item.id}`}
                     className="button"
                   >
-                    Shiko detajet
+                    View details
                   </Link>
                 </div>
               </article>

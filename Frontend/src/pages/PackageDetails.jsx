@@ -3,6 +3,11 @@ import { useParams, Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
 import api from "../api/axios";
 
+function handleImageError(event) {
+  event.currentTarget.onerror = null;
+  event.currentTarget.src = "/images/placeholder-travel.svg";
+}
+
 function PackageDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -41,7 +46,7 @@ function PackageDetails() {
             id,
             error:
               err.response?.data?.error ||
-              "Gabim gjatë marrjes së detajeve!"
+              "Could not load package details."
           });
         }
       });
@@ -50,14 +55,14 @@ function PackageDetails() {
   }, [id]);
 
   if (!result || result.id !== id) {
-    return <p className="container">Duke u ngarkuar...</p>;
+    return <p className="container">Loading...</p>;
   }
 
   if (result.error) {
     return (
       <section className="container">
         <p className="error">{result.error}</p>
-        <Link to="/paketat">Kthehu te paketat</Link>
+        <Link to="/packages">Back to packages</Link>
       </section>
     );
   }
@@ -65,7 +70,7 @@ function PackageDetails() {
   const { packageData, hotels, flights } = result;
 
   function formatDate(value) {
-    return new Date(value).toLocaleDateString("sq-AL", {
+    return new Date(value).toLocaleDateString("en-US", {
       timeZone: "UTC"
     });
   }
@@ -82,13 +87,13 @@ function PackageDetails() {
 
     const numSeats = Number(seats);
     if (!Number.isInteger(numSeats) || numSeats < 1) {
-      setBookingError("Numri i personave duhet të jetë së paku 1.");
+      setBookingError("At least one person is required.");
       return;
     }
 
     if (numSeats > packageData.availableSeats) {
       setBookingError(
-        `Nuk ka mjaft vende të lira (maksimumi ${packageData.availableSeats}).`
+        `Not enough available seats (maximum ${packageData.availableSeats}).`
       );
       return;
     }
@@ -100,13 +105,13 @@ function PackageDetails() {
         numberOfSeats: numSeats
       });
 
-      setBookingSuccess("Rezervimi u krye me sukses!");
-      setTimeout(() => navigate("/llogaria"), 1000);
+      setBookingSuccess("Booking completed successfully!");
+      setTimeout(() => navigate("/account"), 1000);
     } catch (err) {
       setBookingError(
         err.response?.data?.message ||
           err.response?.data?.error ||
-          "Gabim gjatë krijimit të rezervimit!"
+          "Could not create the booking."
       );
     } finally {
       setBookingLoading(false);
@@ -115,7 +120,7 @@ function PackageDetails() {
 
   return (
     <section className="container">
-      <Link to="/paketat">← Kthehu te paketat</Link>
+      <Link to="/packages">← Back to packages</Link>
 
       <h1>{packageData.title}</h1>
 
@@ -124,48 +129,49 @@ function PackageDetails() {
           className="details-image"
           src={packageData.destination.imageUrl}
           alt={packageData.title}
+          onError={handleImageError}
         />
       )}
 
       <p>{packageData.description}</p>
 
       <div className="details-box">
-        <p>Destinacioni: {packageData.destination?.name}</p>
+        <p>Destination: {packageData.destination?.name}</p>
 
         <p>
-          Kategoria: {packageData.category?.name || "Pa kategori"}
+          Category: {packageData.category?.name || "No category"}
         </p>
 
         <p>
-          Çmimi për person: {Number(packageData.price).toFixed(2)}
+          Price per person: {Number(packageData.price).toFixed(2)}
         </p>
 
-        <p>Data e nisjes: {formatDate(packageData.startDate)}</p>
-        <p>Data e kthimit: {formatDate(packageData.endDate)}</p>
+        <p>Departure date: {formatDate(packageData.startDate)}</p>
+        <p>Return date: {formatDate(packageData.endDate)}</p>
 
         <p>
-          Kohëzgjatja: {packageData.durationDays ?? "E papërcaktuar"}
+          Duration: {packageData.durationDays ? `${packageData.durationDays} days` : "Not specified"}
         </p>
 
-        <p>Vende të lira: {packageData.availableSeats}</p>
+        <p>Available seats: {packageData.availableSeats}</p>
       </div>
 
       <div className="details-box">
-        <h2>Rezervo këtë paketë</h2>
+        <h2>Book this package</h2>
 
         {packageData.availableSeats <= 0 ? (
-          <p className="error">Nuk ka më vende të lira për këtë paketë.</p>
+          <p className="error">No seats are currently available for this package.</p>
         ) : !isAuthenticated ? (
           <p>
-            Për të rezervuar, ju lutem{" "}
+            To make a booking, please{" "}
             <Link to="/login">
-              <strong>kyçuni në llogari</strong>
+              <strong>sign in</strong>
             </Link>
             .
           </p>
         ) : (
           <form className="auth-form" onSubmit={handleBooking}>
-            <label htmlFor="booking-seats">Numri i personave</label>
+            <label htmlFor="booking-seats">Number of people</label>
             <input
               id="booking-seats"
               type="number"
@@ -178,7 +184,7 @@ function PackageDetails() {
 
             <p>
               <strong>
-                Totali:{" "}
+                Total:{" "}
                 {(Number(packageData.price) * Number(seats || 0)).toFixed(2)} €
               </strong>
             </p>
@@ -199,54 +205,54 @@ function PackageDetails() {
               className="button"
               disabled={bookingLoading}
             >
-              {bookingLoading ? "Duke rezervuar..." : "Konfirmo rezervimin"}
+              {bookingLoading ? "Booking..." : "Confirm booking"}
             </button>
           </form>
         )}
       </div>
 
-      <h2>Hotelet</h2>
+      <h2>Hotels</h2>
 
-      {hotels.length === 0 && <p>Nuk ka hotele të regjistruara.</p>}
+      {hotels.length === 0 && <p>No hotels have been added.</p>}
 
       <div className="cards-grid">
         {hotels.map((hotel) => (
           <article className="details-box" key={hotel.id}>
             <h3>{hotel.name}</h3>
-            <p>Qyteti: {hotel.city}</p>
-            <p>Adresa: {hotel.address}</p>
+            <p>City: {hotel.city}</p>
+            <p>Address: {hotel.address}</p>
             <p>
-              Çmimi për natë: {Number(hotel.nightlyPrice).toFixed(2)}
+              Nightly price: {Number(hotel.nightlyPrice).toFixed(2)}
             </p>
-            <p>Dhoma të lira: {hotel.availableRooms}</p>
+            <p>Available rooms: {hotel.availableRooms}</p>
           </article>
         ))}
       </div>
 
-      <h2>Fluturimet</h2>
+      <h2>Flights</h2>
 
       {flights.length === 0 && (
-        <p>Nuk ka fluturime të regjistruara.</p>
+        <p>No flights have been added.</p>
       )}
 
       <div className="cards-grid">
         {flights.map((flight) => (
           <article className="details-box" key={flight.id}>
             <h3>{flight.airline}</h3>
-            <p>Numri i fluturimit: {flight.flightNumber}</p>
+            <p>Flight number: {flight.flightNumber}</p>
 
             <p>
               {flight.departureAirport} → {flight.arrivalAirport}
             </p>
 
             <p>
-              Nisja:{" "}
-              {new Date(flight.departureTime).toLocaleString("sq-AL")}
+              Departure:{" "}
+              {new Date(flight.departureTime).toLocaleString("en-US")}
             </p>
 
             <p>
-              Mbërritja:{" "}
-              {new Date(flight.arrivalTime).toLocaleString("sq-AL")}
+              Arrival:{" "}
+              {new Date(flight.arrivalTime).toLocaleString("en-US")}
             </p>
           </article>
         ))}
