@@ -110,6 +110,13 @@ button.button.secondary {
   border-color: #d1d5db;
 }
 
+.button:disabled,
+button.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
 /* Container */
 
 .container {

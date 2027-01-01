@@ -244,36 +244,42 @@ function AdminDashboard() {
           {bookings.length === 0 ? (
             <p>Nuk ka rezervime.</p>
           ) : (
-            bookings.map((booking) => (
-              <article className="details-box" key={booking.id}>
-                <h3>{booking.package?.title || `Rezervimi #${booking.id}`}</h3>
-                <p><strong>Klienti:</strong> {booking.user?.fullName || booking.userId}</p>
-                <p><strong>Statusi:</strong> {booking.status}</p>
-                <p><strong>Vende:</strong> {booking.numberOfSeats ?? booking.seats ?? 1}</p>
-                {booking.totalPrice !== undefined && (
-                  <p><strong>Totali:</strong> {Number(booking.totalPrice).toFixed(2)} €</p>
-                )}
+            bookings.map((booking) => {
+              const isCancelled = booking.status === "CANCELLED";
+              const isConfirmed = booking.status === "CONFIRMED";
+              const isBusy = busyId === booking.id;
 
-                <div className="hero-actions" style={{ justifyContent: "flex-start", marginTop: "12px" }}>
-                  <button
-                    type="button"
-                    className="button"
-                    disabled={busyId === booking.id || booking.status === "CONFIRMED"}
-                    onClick={() => handleBookingStatus(booking.id, "CONFIRMED")}
-                  >
-                    <CheckCircle size={16} /> Konfirmo
-                  </button>
-                  <button
-                    type="button"
-                    className="button secondary"
-                    disabled={busyId === booking.id || booking.status === "CANCELLED"}
-                    onClick={() => handleBookingStatus(booking.id, "CANCELLED")}
-                  >
-                    <XCircle size={16} /> Anulo
-                  </button>
-                </div>
-              </article>
-            ))
+              return (
+                <article className="details-box" key={booking.id}>
+                  <h3>{booking.package?.title || `Rezervimi #${booking.id}`}</h3>
+                  <p><strong>Klienti:</strong> {booking.user?.fullName || booking.userId}</p>
+                  <p><strong>Statusi:</strong> {booking.status}</p>
+                  <p><strong>Vende:</strong> {booking.numberOfSeats ?? booking.seats ?? 1}</p>
+                  {booking.totalPrice !== undefined && (
+                    <p><strong>Totali:</strong> {Number(booking.totalPrice).toFixed(2)} €</p>
+                  )}
+
+                  <div className="hero-actions" style={{ justifyContent: "flex-start", marginTop: "12px" }}>
+                    <button
+                      type="button"
+                      className="button"
+                      disabled={isBusy || isConfirmed || isCancelled}
+                      onClick={() => handleBookingStatus(booking.id, "CONFIRMED")}
+                    >
+                      <CheckCircle size={16} /> Konfirmo
+                    </button>
+                    <button
+                      type="button"
+                      className="button secondary"
+                      disabled={isBusy || isCancelled}
+                      onClick={() => handleBookingStatus(booking.id, "CANCELLED")}
+                    >
+                      <XCircle size={16} /> Anulo
+                    </button>
+                  </div>
+                </article>
+              );
+            })
           )}
         </div>
       )}
