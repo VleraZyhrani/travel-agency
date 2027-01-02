@@ -1,5 +1,5 @@
 import { NavLink } from "react-router-dom";
-import { Compass, UserRound, LogOut } from "lucide-react";
+import { Compass, LogOut } from "lucide-react";
 import { useAuth } from "../context/useAuth";
 
 function Navbar() {
@@ -14,14 +14,10 @@ function Navbar() {
     <header className="navbar">
       <NavLink to="/" className="brand">
         <Compass size={28} />
-        Travel Agency
+        <span>DIMO<br />travel</span>
       </NavLink>
 
       <nav className="nav-links">
-        <NavLink to="/" end>
-          Home
-        </NavLink>
-
         <NavLink to="/destinations">
           Destinations
         </NavLink>
@@ -30,54 +26,39 @@ function Navbar() {
           Packages
         </NavLink>
 
-        {user?.role === "ADMIN" && (
-          <NavLink to="/admin">
-            Admin Panel
-          </NavLink>
-        )}
-
-        {user?.role === "CLIENT" && (
-          <NavLink to="/account">
-            My Account
-          </NavLink>
-        )}
+        <NavLink to="/hotels">
+          Hotels
+        </NavLink>
       </nav>
 
       <div className="nav-auth">
-        {user ? (
+        {user?.role === "ADMIN" ? (
           <>
-            <NavLink
-              to="/profile"
-              className="nav-user"
-              title="My Profile"
-            >
-              <UserRound size={20} />
-              {user.fullName}
+            <NavLink to="/admin" className="button secondary">
+              Admin Panel
             </NavLink>
-
-            <button
-              type="button"
-              className="button secondary"
-              onClick={handleLogout}
-            >
+            <button type="button" className="button" onClick={handleLogout}>
+              <LogOut size={18} />
+              Sign Out
+            </button>
+          </>
+        ) : user ? (
+          <>
+            <NavLink to="/account" className="button">
+              My Account
+            </NavLink>
+            <button type="button" className="button secondary" onClick={handleLogout}>
               <LogOut size={18} />
               Logout
             </button>
           </>
         ) : (
           <>
-            <NavLink
-              to="/login"
-              className="button secondary"
-            >
-              Login
+            <NavLink to="/login" className="button secondary">
+              Sign In
             </NavLink>
-
-            <NavLink
-              to="/register"
-              className="button"
-            >
-              Register
+            <NavLink to="/packages" className="button">
+              Book Now
             </NavLink>
           </>
         )}

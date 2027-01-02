@@ -27,9 +27,9 @@
   width: 100%;
   max-width: 450px;
   padding: 32px;
-  background: white;
-  border: 1px solid #e5e7eb;
-  border-radius: 14px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: 1rem;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
 }
 
@@ -37,6 +37,7 @@
   margin-top: 0;
   text-align: center;
   font-size: 28px;
+  color: var(--brand-forest);
 }
 
 .auth-card > p {
@@ -59,14 +60,14 @@
 .auth-form input {
   width: 100%;
   padding: 13px;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--border-hairline);
   border-radius: 8px;
   font: inherit;
 }
 
 .auth-form input:focus {
-  outline: 2px solid #93c5fd;
-  border-color: #2563eb;
+  outline: 2px solid var(--brand-mint-soft);
+  border-color: var(--brand-emerald);
 }
 
 .auth-form .button {
@@ -125,7 +126,7 @@
 }
 
 .auth-footer a {
-  color: #2563eb;
+  color: var(--brand-emerald);
   font-weight: 600;
 }
 

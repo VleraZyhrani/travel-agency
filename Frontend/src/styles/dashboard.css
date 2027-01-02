@@ -14,14 +14,14 @@
 
 .stat-card {
   padding: 24px;
-  background: white;
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: 1rem;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
 }
 
 .stat-card svg {
-  color: #2563eb;
+  color: var(--brand-emerald);
 }
 
 .stat-card h2 {
@@ -31,5 +31,5 @@
 
 .stat-card p {
   margin: 0;
-  color: #64748b;
+  color: var(--ink-secondary);
 }

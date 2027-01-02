@@ -7,6 +7,8 @@ import Home from "./pages/Home";
 import CatalogPage from "./pages/CatalogPage";
 import Packages from "./pages/Packages";
 import PackageDetails from "./pages/PackageDetails";
+import Hotels from "./pages/Hotels";
+import HotelDetails from "./pages/HotelDetails";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import ClientDashboard from "./pages/ClientDashboard";
@@ -43,6 +45,16 @@ function App() {
           />
 
           <Route
+            path="/hotels"
+            element={<Hotels />}
+          />
+
+          <Route
+            path="/hotels/:id"
+            element={<HotelDetails />}
+          />
+
+          <Route
             path="/login"
             element={<Login />}
           />
@@ -76,6 +88,10 @@ function App() {
           >
             <Route
               path="/account"
+              element={<ClientDashboard />}
+            />
+            <Route
+              path="/bookings"
               element={<ClientDashboard />}
             />
           </Route>

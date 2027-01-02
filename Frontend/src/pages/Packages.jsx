@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { BedDouble, Coffee, MapPin, Plane } from "lucide-react";
 import api from "../api/axios";
 
 function handleImageError(event) {
@@ -16,6 +17,9 @@ function Packages() {
   const [error, setError] = useState("");
   const [filterError, setFilterError] = useState("");
   const [optionsError, setOptionsError] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
+
+  const packageCount = useMemo(() => packages.length, [packages]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -100,11 +104,15 @@ function Packages() {
   }
 
   return (
-    <section className="container">
-      <h1>Travel Packages</h1>
+    <section className="catalog-page">
+      <header className="page-header">
+        <p className="eyebrow">DIMO travel / Packages</p>
+        <h1>Travel Packages</h1>
+        <p>Discover and filter curated trips across Europe.</p>
+      </header>
 
       <form
-        className="filters"
+        className="filter-bar"
         onSubmit={handleFilter}
         onReset={resetFilters}
       >
@@ -114,6 +122,8 @@ function Packages() {
             type="search"
             name="search"
             placeholder="Search packages..."
+            value={searchTerm}
+            onChange={(event) => setSearchTerm(event.target.value)}
           />
         </label>
 
@@ -169,7 +179,7 @@ function Packages() {
         </label>
 
         <button type="submit" className="button">
-          Filter packages
+          Filter Packages
         </button>
 
         <button type="reset" className="button secondary">
@@ -189,15 +199,16 @@ function Packages() {
 
       {!loading && !error && (
         <>
-          <p>Packages found: {packages.length}</p>
+          <p className="result-count">Found {packageCount} travel packages</p>
 
           {packages.length === 0 && (
             <p>No packages found.</p>
           )}
 
-          <div className="cards-grid">
+          <div className="package-grid">
             {packages.map((item) => (
-              <article className="travel-card" key={item.id}>
+              <article className="package-card" key={item.id}>
+                <div className="package-card-media">
                 {item.destination?.imageUrl && (
                   <img
                     src={item.destination.imageUrl}
@@ -206,30 +217,31 @@ function Packages() {
                     onError={handleImageError}
                   />
                 )}
+                  <span>{item.durationDays || 5} Days / {Math.max((item.durationDays || 5) - 1, 1)} Nights</span>
+                </div>
 
-                <div className="card-content">
+                <div className="package-card-body">
+                  <p className="package-tag">{item.category?.name || item.destination?.name || "Curated journey"}</p>
                   <h2>{item.title}</h2>
+                  <p className="package-location">{item.destination?.country || "Europe"} · {item.destination?.name}</p>
 
                   <p>{item.description}</p>
 
-                  <p>
-                    Destination: {item.destination?.name}
-                  </p>
+                  <div className="inclusions-row">
+                    <span><Plane size={15} /> Flight</span>
+                    <span><BedDouble size={15} /> Hotel</span>
+                    <span><Coffee size={15} /> Breakfast</span>
+                    <span><MapPin size={15} /> Excursion</span>
+                  </div>
 
-                  <p>
-                    Price: {Number(item.price).toFixed(2)}
-                  </p>
+                  <p className="departure-line">Departs: {item.startDate ? new Date(item.startDate).toLocaleDateString("en-US", { timeZone: "UTC" }) : "Flexible"}</p>
 
-                  <p>
-                    Available seats: {item.availableSeats}
-                  </p>
-
-                  <Link
-                    to={`/packages/${item.id}`}
-                    className="button"
-                  >
-                    View details
-                  </Link>
+                  <div className="package-card-footer">
+                    <strong>€{Number(item.price).toFixed(0)}</strong>
+                    <Link to={`/packages/${item.id}`} className="button package-view-more">
+                      View more →
+                    </Link>
+                  </div>
                 </div>
               </article>
             ))}
